@@ -1,4 +1,5 @@
 // Google Analytics Event Tracking
+// Configured dynamically via NEXT_PUBLIC_GA_ID environment variable
 
 declare global {
   interface Window {
@@ -7,11 +8,11 @@ declare global {
   }
 }
 
-export const GA_TRACKING_ID = 'G-7HV4DPD268';
+export const GA_TRACKING_ID = process.env.NEXT_PUBLIC_GA_ID || '';
 
 // Page view tracking
 export const pageview = (url: string) => {
-  if (typeof window !== 'undefined' && window.gtag) {
+  if (typeof window !== 'undefined' && window.gtag && GA_TRACKING_ID) {
     window.gtag('config', GA_TRACKING_ID, {
       page_path: url,
     });

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+// Robots configuration for web crawlers
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
@@ -9,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/"],
       },
     ],
-    sitemap: "https://sainiamit.com/sitemap.xml",
-    host: "https://sainiamit.com",
+    sitemap: "https://mohitkumawat.in/sitemap.xml",
+    host: "https://mohitkumawat.in",
   };
 }

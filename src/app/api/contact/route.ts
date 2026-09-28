@@ -31,9 +31,9 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Send email to both hello@sainiamit.com and amitsainiwork9@gmail.com
+    // Send inquiry notification to portfolio owner
     await transporter.sendMail({
-      from: '"Mohit Kumawat - Portfolio" <hello@sainiamit.com>',
+      from: `"Mohit Kumawat - Portfolio" <${smtpUser}>`,
       to: "mohitkumawat23564@gmail.com",
       subject: `New hire inquiry from ${name}`,
       html: `
@@ -41,13 +41,13 @@ export async function POST(request: NextRequest) {
         <p><strong>Name:</strong> ${name}</p>
         <p><strong>Email:</strong> ${email}</p>
         <hr>
-        <p style="color:#666;font-size:12px;">From portfolio.sainiamit.com</p>
+        <p style="color:#666;font-size:12px;">From mohitkumawat.in</p>
       `,
     });
 
     // Send confirmation email to the user
     await transporter.sendMail({
-      from: '"Mohit Kumawat" <hello@sainiamit.com>',
+      from: `"Mohit Kumawat" <${smtpUser}>`,
       to: email,
       subject: "Thanks for reaching out!",
       html: `
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
           <p>In the meantime, feel free to connect with me on <a href="https://wa.me/919772777565" style="color:#25D366;">WhatsApp</a>.</p>
           <p>Best,<br><strong>Mohit Kumawat</strong></p>
           <hr style="border:none;border-top:1px solid #eee;margin:20px 0;">
-          <p style="color:#666;font-size:12px;">Software Developer | <a href="https://portfolio.sainiamit.com">portfolio.sainiamit.com</a></p>
+          <p style="color:#666;font-size:12px;">Software Developer | <a href="https://mohitkumawat.in">mohitkumawat.in</a></p>
         </div>
       `,
     });

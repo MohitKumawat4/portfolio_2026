@@ -1012,12 +1012,14 @@ function SupportSection() {
       const { order_id, currency } = await res.json();
       analytics.trackPaymentInitiated(amount);
 
+      // Initialize Razorpay with configured environment key
+      const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
       const rzp = new window.Razorpay({
-        key: "rzp_live_SvrmXaDUtmpmTx",
+        key: razorpayKey,
         amount: amount * 100,
         currency,
         name: "Support Mohit",
-        description: "Thank you!",
+        description: "Thank you for your support!",
         order_id,
         handler: async (response: any) => {
           await fetch("/api/support/verify", {

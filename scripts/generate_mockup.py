@@ -128,7 +128,7 @@ Requirements:
 # ============================================
 PORTFOLIO_PROMPTS = {
     "gradient": """Professional dark theme 3D portfolio website hero section UI design mockup. 
-        Features: Top left corner has a minimal white text logo "AS" with subtle glow. 
+        Features: Top left corner has a minimal white text logo "MK" with subtle glow. 
         Full screen hero with deep purple-black gradient background (#030014 to #1a0533) 
         with floating geometric 3D shapes (spheres, cubes, torus) with soft purple and cyan lighting. 
         Center has large bold white heading text "Software Engineer". 
@@ -139,7 +139,7 @@ PORTFOLIO_PROMPTS = {
         
     "minimal": """Ultra minimal dark 3D portfolio hero section UI design. 
         Black background (#000000) with a single large 3D wireframe sphere in the center 
-        made of thin white/cyan glowing lines. Large bold white typography "AMIT SAINI" 
+        made of thin white/cyan glowing lines. Large bold white typography "MOHIT KUMAWAT" 
         split across the screen with letters partially hidden behind the 3D object creating depth. 
         Small subtle navigation links in the top right corner. 
         Bottom has tagline "Software Engineer • Web Developer". 
@@ -159,7 +159,7 @@ PORTFOLIO_PROMPTS = {
         
     "bento": """Creative interactive 3D portfolio hero with bento grid layout. 
         Dark charcoal background (#0a0a0a). Asymmetric bento grid with different sized cards. 
-        Main large card on left shows "Hi, I'm Amit" with animated gradient text. 
+        Main large card on left shows "Hi, I'm Mohit" with animated gradient text. 
         Right side has smaller cards: one with a 3D rotating cube, one with a profile photo, 
         one with code snippet, one with floating tech stack icons. 
         Each card has glass-morphism effect with colored borders (purple, cyan, pink). 

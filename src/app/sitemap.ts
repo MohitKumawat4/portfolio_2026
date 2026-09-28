@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
 
+// Sitemap configuration for search engine indexing
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: "https://sainiamit.com",
-      lastModified: new Date("2026-06-01"),
+      url: "https://mohitkumawat.in",
+      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,
     },
