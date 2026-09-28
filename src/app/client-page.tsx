@@ -1009,11 +1009,17 @@ function SupportSection() {
         setStatus("error");
         return;
       }
-      const { order_id, currency } = await res.json();
+      const { order_id, currency, key_id } = await res.json();
       analytics.trackPaymentInitiated(amount);
 
-      // Initialize Razorpay with configured environment key
-      const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
+      // Initialize Razorpay with public key from response or environment
+      const razorpayKey = key_id || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
+      if (!razorpayKey) {
+        setErrorMessage("Payment service key missing. Please try again later.");
+        setStatus("error");
+        return;
+      }
+
       const rzp = new window.Razorpay({
         key: razorpayKey,
         amount: amount * 100,
@@ -1022,11 +1028,16 @@ function SupportSection() {
         description: "Thank you for your support!",
         order_id,
         handler: async (response: any) => {
-          await fetch("/api/support/verify", {
+          const verifyRes = await fetch("/api/support/verify", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ ...response, amount }),
           });
+          if (!verifyRes.ok) {
+            setErrorMessage("Payment verification failed. Please contact support.");
+            setStatus("error");
+            return;
+          }
           analytics.trackPaymentSuccess(amount, order_id);
           setStatus("success");
         },

@@ -35,6 +35,7 @@ export async function POST(request: NextRequest) {
       order_id: order.id,
       amount: order.amount,
       currency: order.currency,
+      key_id: key_id,
     });
   } catch (err: any) {
     console.error("Razorpay error:", err);
