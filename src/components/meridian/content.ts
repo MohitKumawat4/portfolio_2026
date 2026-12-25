@@ -41,6 +41,19 @@ const commissions = [
 const domain = (url: string) => url.split("/")[2]?.replace(/^www\./, "");
 const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
+const DEFAULT_WHATSAPP_MESSAGE =
+  "Hi Mohit! I came across your portfolio and would love to collaborate with you.";
+
+/**
+ * Builds a direct WhatsApp click-to-chat URL with a short collaboration prompt.
+ * Shared by the navbar "Say hello" CTA and footer WhatsApp link.
+ */
+export function build_whatsapp_url(whatsapp_number: string): string {
+  const digits = whatsapp_number.replace(/\D/g, "");
+  if (!digits) return "";
+  return `https://wa.me/${digits}?text=${encodeURIComponent(DEFAULT_WHATSAPP_MESSAGE)}`;
+}
+
 export function landingData(data: PortfolioData) {
   const { profile, projects, experiences } = data;
   const additions: PortfolioProject[] = commissions.flatMap((item, i) => {

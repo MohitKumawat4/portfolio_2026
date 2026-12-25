@@ -1,17 +1,17 @@
 "use client";
 
 import { Birds } from "./scenery";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   ArrowUpRight,
   Copy,
   Check,
   Sunrise,
-  X,
   ArrowDownToLine,
 } from "lucide-react";
 import type { PortfolioData } from "@/lib/portfolio-data";
 import * as analytics from "@/lib/analytics";
+import { build_whatsapp_url } from "./content";
 
 function CopyLink({ text, label }: { text: string; label: string }) {
   const [state, setState] = useState("idle");
@@ -61,13 +61,7 @@ function LakeMorning() {
 }
 
 export function Contact({ profile, socials }: PortfolioData) {
-  const [message, setMessage] = useState("");
-  const [name, setName] = useState("");
-  const wa = profile.whatsapp_number.replace(/\D/g, "");
-  const text = name.trim()
-    ? "Hi Mohit! I’m " + name.trim() + ".\n\n" + message.trim()
-    : message.trim();
-  const composer = useRef<HTMLDialogElement>(null);
+  const whatsapp_href = build_whatsapp_url(profile.whatsapp_number);
   return (
     <footer data-scene="footer" className="mk-end">
       <span className="mk-arrival" id="hire" aria-hidden="true" />
@@ -93,7 +87,7 @@ export function Contact({ profile, socials }: PortfolioData) {
                 .filter(
                   (s) =>
                     s.platform !== "email" &&
-                    !(s.platform === "whatsapp" && wa),
+                    !(s.platform === "whatsapp" && whatsapp_href),
                 )
                 .map((s) =>
                   s.action === "copy" ? (
@@ -110,13 +104,17 @@ export function Contact({ profile, socials }: PortfolioData) {
                     </a>
                   ),
                 )}
-              {wa && (
-                <button
-                  aria-haspopup="dialog"
-                  onClick={() => composer.current?.showModal()}
+              {whatsapp_href && (
+                <a
+                  href={whatsapp_href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    analytics.trackContactFormSubmit("Visitor", "whatsapp")
+                  }
                 >
                   WhatsApp <ArrowUpRight size={14} />
-                </button>
+                </a>
               )}
             </div>
             <div className="mk-options">
@@ -149,49 +147,6 @@ export function Contact({ profile, socials }: PortfolioData) {
           <a href="#home">Back to start ↑</a>
         </div>
       </div>
-      {wa && (
-        <dialog
-          className="mk-composer"
-          ref={composer}
-          aria-label="Message me on WhatsApp"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) composer.current?.close();
-          }}
-        >
-          <div>
-            <form method="dialog">
-              <button aria-label="Close">
-                <X size={20} />
-              </button>
-            </form>
-            <h3>Say hello on WhatsApp</h3>
-            <input
-              aria-label="Your name"
-              placeholder="Your name (optional)"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <textarea
-              aria-label="Message"
-              placeholder="What’s on your mind?"
-              rows={3}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-            />
-            <a
-              className="mk-button"
-              target="_blank"
-              rel="noopener noreferrer"
-              href={"https://wa.me/" + wa + "?text=" + encodeURIComponent(text)}
-              onClick={() =>
-                analytics.trackContactFormSubmit(name || "Visitor", "whatsapp")
-              }
-            >
-              Open WhatsApp <ArrowUpRight size={16} />
-            </a>
-          </div>
-        </dialog>
-      )}
     </footer>
   );
 }

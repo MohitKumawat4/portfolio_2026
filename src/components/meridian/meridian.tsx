@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { ArrowDown, ArrowDownRight, ArrowUpRight, Menu, X } from "lucide-react";
 import type { PortfolioData, PortfolioProfile } from "@/lib/portfolio-data";
+import * as analytics from "@/lib/analytics";
+import { build_whatsapp_url } from "./content";
 import { Birds, SkylineMask } from "./scenery";
 import { Work } from "./work";
 import { Practice } from "./practice";
@@ -17,8 +19,9 @@ const links = [
   ["Experience", "experience"],
 ];
 
-function Header() {
+function Header({ profile }: { profile: PortfolioProfile }) {
   const [open, setOpen] = useState(false);
+  const whatsapp_href = build_whatsapp_url(profile.whatsapp_number);
   return (
     <header
       className="mk-nav"
@@ -36,7 +39,18 @@ function Header() {
           </a>
         ))}
       </nav>
-      <a href="#hire" className="mk-talk" onClick={() => setOpen(false)}>
+      <a
+        href={whatsapp_href || "#hire"}
+        target={whatsapp_href ? "_blank" : undefined}
+        rel={whatsapp_href ? "noopener noreferrer" : undefined}
+        className="mk-talk"
+        onClick={() => {
+          setOpen(false);
+          if (whatsapp_href) {
+            analytics.trackContactFormSubmit("Visitor", "whatsapp");
+          }
+        }}
+      >
         Say hello <ArrowUpRight size={17} />
       </a>
       <button
@@ -95,7 +109,7 @@ function Introduction({ profile }: { profile: PortfolioProfile }) {
   return (
     <>
       <section id="home" data-scene="intro" className="mk-intro">
-        <Header />
+        <Header profile={profile} />
         <div className="mk-stage">
           <div aria-hidden="true" className="mk-dawn">
             <div className="mk-distant" />
