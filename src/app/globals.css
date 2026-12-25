@@ -164,7 +164,6 @@ body:has(.light-portfolio) { background: #faf9f6; }
 .light-portfolio #skills { background: #f1f4ef; }
 .light-portfolio #experience { background: #faf9f6; }
 .light-portfolio #hire { background: #eff3f3; }
-.light-portfolio #support { background: #f8f4f1; }
 .light-portfolio footer { background: #fff; }
 .portfolio-hero {
   width: min(100% - 8rem, 83rem);

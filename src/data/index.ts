@@ -22,7 +22,6 @@ export const navItems = [
   { label: "Projects", href: "#projects" },
   { label: "Experience", href: "#experience" },
   { label: "Hire", href: "#hire" },
-  { label: "Support", href: "#support" },
 ];
 
 // Skills

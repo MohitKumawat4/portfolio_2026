@@ -2,8 +2,7 @@
 
 import React, { useRef, useEffect, useState } from "react";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
-import { ArrowRight, Send, Loader2, Check, Heart, Coffee, ExternalLink } from "lucide-react";
-import Script from "next/script";
+import { ArrowRight, Send, Check, ExternalLink } from "lucide-react";
 import {
   get_fallback_portfolio_data,
   type PortfolioData,
@@ -90,7 +89,7 @@ function Navbar({ profile }: { profile: PortfolioProfile }) {
     }
   });
 
-  const links = ["About", "Skills", "Work", "Experience", "Hire", "Support"];
+  const links = ["About", "Skills", "Work", "Experience", "Hire"];
   return (
     <motion.nav 
       variants={{
@@ -815,211 +814,6 @@ function HireSection({ profile }: { profile: PortfolioProfile }) {
   );
 }
 
-// Support Section
-function SupportSection() {
-  const amounts = [100, 500, 1000, 10000];
-  const [selected, setSelected] = useState<number | null>(null);
-  const [custom, setCustom] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // Compute active amount (selected preset or custom entry)
-  const getAmount = () => selected || parseInt(custom) || 0;
-  
-  // Real-time check if user typed a value below 10
-  const customNum = custom.trim() !== "" ? Number(custom) : null;
-  const isBelowMin = customNum !== null && !isNaN(customNum) && customNum < 10;
-
-  const handlePay = async () => {
-    const amount = getAmount();
-    if (!amount || amount < 10) {
-      setErrorMessage("Minimum support amount is 10.");
-      setStatus("error");
-      return;
-    }
-    setStatus("loading");
-    setErrorMessage(null);
-    analytics.trackSupportClick(amount);
-    try {
-      const res = await fetch("/api/support/create-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount }),
-      });
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        setErrorMessage(errorData.error || "Payment failed. Try again.");
-        setStatus("error");
-        return;
-      }
-      const { order_id, currency, key_id } = await res.json();
-      analytics.trackPaymentInitiated(amount);
-
-      // Initialize Razorpay with public key from response or environment
-      const razorpayKey = key_id || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
-      if (!razorpayKey) {
-        setErrorMessage("Payment service key missing. Please try again later.");
-        setStatus("error");
-        return;
-      }
-
-      const rzp = new window.Razorpay({
-        key: razorpayKey,
-        amount: amount * 100,
-        currency,
-        name: "Support Mohit",
-        description: "Thank you for your support!",
-        order_id,
-        handler: async (response: any) => {
-          const verifyRes = await fetch("/api/support/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...response, amount }),
-          });
-          if (!verifyRes.ok) {
-            setErrorMessage("Payment verification failed. Please contact support.");
-            setStatus("error");
-            return;
-          }
-          analytics.trackPaymentSuccess(amount, order_id);
-          setStatus("success");
-        },
-        modal: { ondismiss: () => setStatus("idle") },
-        theme: { color: "#4E85BF" },
-      });
-      rzp.on("payment.failed", () => {
-        setErrorMessage("Payment failed or cancelled. Try again.");
-        setStatus("error");
-      });
-      rzp.open();
-    } catch {
-      setErrorMessage("Unable to connect to payment gateway. Try again.");
-      setStatus("error");
-    }
-  };
-
-  return (
-    <section id="support" className="relative py-32 md:py-44 px-6 overflow-hidden" suppressHydrationWarning>
-
-      <div className="max-w-lg mx-auto text-center relative z-10">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="mb-12"
-        >
-          <span className="text-xs text-[#59605c] uppercase tracking-[0.3em] block mb-4">Support</span>
-          <h2 className="text-5xl md:text-7xl font-display italic text-[#232925] leading-none mb-4">
-            Buy me a coffee
-          </h2>
-          <p className="text-[#59605c] max-w-sm mx-auto">
-            If you enjoy my work, consider supporting me. Every bit helps me keep building.
-          </p>
-        </motion.div>
-
-        {status === "success" ? (
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="py-12 rounded-3xl backdrop-blur-xl bg-white border border-[#d8ddd7]"
-          >
-            <div className="relative w-16 h-16 mx-auto mb-4">
-              <div className="absolute inset-0 rounded-full bg-pink-500/20 blur-xl" />
-              <div className="relative w-16 h-16 rounded-full bg-pink-500/10 border border-pink-500/30 flex items-center justify-center">
-                <Heart className="w-8 h-8 text-pink-400" />
-              </div>
-            </div>
-            <p className="text-[#232925] text-2xl font-display italic">Thank you!</p>
-            <p className="text-[#59605c] text-sm mt-2">Your support means everything.</p>
-          </motion.div>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.3 }}
-            className="rounded-3xl p-8 md:p-10 backdrop-blur-xl bg-white border border-[#d8ddd7] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]"
-          >
-            {/* Glowing coffee icon */}
-            <div className="relative w-14 h-14 mx-auto mb-8">
-              <div className="absolute inset-0 rounded-full bg-[#89AACC]/20 blur-lg" />
-              <div className="relative w-14 h-14 rounded-full bg-[#89AACC]/10 border border-[#89AACC]/30 flex items-center justify-center">
-                <Coffee className="w-7 h-7 text-[#455b83]" />
-              </div>
-            </div>
-
-            {/* Amount pills */}
-            <div className="grid grid-cols-4 gap-3 mb-6">
-              {amounts.map((amt) => (
-                <button
-                  key={amt}
-                  onClick={() => { setSelected(amt); setCustom(""); setErrorMessage(null); }}
-                  className={`py-3.5 rounded-xl text-sm font-medium border transition-all duration-300 cursor-pointer ${
-                    selected === amt
-                      ? "border-[#89AACC] text-[#232925] bg-[#89AACC]/15 shadow-[0_0_15px_rgba(137,170,204,0.2)]"
-                      : "border-[#d8ddd7] text-[#59605c] bg-[#fafaf8] hover:border-[#89AACC]/40 hover:text-[#232925]"
-                  }`}
-                >
-                  ₹{amt >= 1000 ? `${amt / 1000}k` : amt}
-                </button>
-              ))}
-            </div>
-
-            {/* Custom input */}
-            <div className="mb-6">
-              <input
-                type="number"
-                placeholder="Custom amount (min ₹10)"
-                value={custom}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  if (Number(val) <= 100000) {
-                    setCustom(val);
-                    setSelected(null);
-                    setErrorMessage(null);
-                  }
-                }}
-                min="10"
-                max="100000"
-                className={`w-full bg-white/90 border rounded-xl px-5 py-4 text-[#232925] placeholder:text-[#68716c] focus:outline-none transition-colors ${
-                  isBelowMin ? "border-amber-500/60 focus:border-amber-500" : "border-[#d8ddd7] focus:border-[#89AACC]/50"
-                }`}
-              />
-              {isBelowMin && (
-                <p className="text-amber-800 text-xs mt-2 text-left animate-fade-rise">
-                  Minimum support amount is 10.
-                </p>
-              )}
-            </div>
-
-            {/* Pay button */}
-            <button
-              onClick={handlePay}
-              disabled={status === "loading" || !getAmount() || getAmount() < 10}
-              className="w-full px-7 py-4 rounded-full font-medium text-sm flex items-center justify-center gap-2 transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed bg-[#494661] text-white hover:shadow-[0_0_30px_rgba(137,170,204,0.3)] hover:scale-[1.02] cursor-pointer"
-            >
-              {status === "loading" ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <>
-                  <Heart className="w-4 h-4" /> Support {getAmount() >= 10 ? `₹${getAmount().toLocaleString()}` : ""}
-                </>
-              )}
-            </button>
-            {status === "error" && (
-              <p className="text-red-700 text-sm mt-4 animate-fade-rise">
-                {errorMessage || "Payment failed. Try again."}
-              </p>
-            )}
-          </motion.div>
-        )}
-      </div>
-    </section>
-  );
-}
-
 // Footer
 // Social Dock — Apple-like magnification effect on right side
 function SocialDock({ socials }: { socials: PortfolioSocial[] }) {
@@ -1170,23 +964,19 @@ export default function ClientPage({ data }: { data?: PortfolioData }) {
   const portfolio = data ?? get_fallback_portfolio_data();
 
   return (
-    <>
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" />
-      <div className="light-portfolio">
-        <Navbar profile={portfolio.profile} />
-        <SocialDock socials={portfolio.socials} />
-        <Hero profile={portfolio.profile} />
-        <About profile={portfolio.profile} />
-        <SkillsSection skills={portfolio.skills} />
-        <Work projects={portfolio.projects} />
-        <ExperienceSection
-          experiences={portfolio.experiences}
-          education={portfolio.education}
-        />
-        <HireSection profile={portfolio.profile} />
-        <SupportSection />
-        <Footer socials={portfolio.socials} profile={portfolio.profile} />
-      </div>
-    </>
+    <div className="light-portfolio">
+      <Navbar profile={portfolio.profile} />
+      <SocialDock socials={portfolio.socials} />
+      <Hero profile={portfolio.profile} />
+      <About profile={portfolio.profile} />
+      <SkillsSection skills={portfolio.skills} />
+      <Work projects={portfolio.projects} />
+      <ExperienceSection
+        experiences={portfolio.experiences}
+        education={portfolio.education}
+      />
+      <HireSection profile={portfolio.profile} />
+      <Footer socials={portfolio.socials} profile={portfolio.profile} />
+    </div>
   );
 }

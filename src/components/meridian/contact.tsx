@@ -6,164 +6,12 @@ import {
   ArrowUpRight,
   Copy,
   Check,
-  Coffee,
   Sunrise,
   X,
   ArrowDownToLine,
 } from "lucide-react";
-import Script from "next/script";
 import type { PortfolioData } from "@/lib/portfolio-data";
 import * as analytics from "@/lib/analytics";
-
-function Support() {
-  const amounts = [100, 250, 500, 1000];
-  const [selected, setSelected] = useState<number | null>(null);
-  const [custom, setCustom] = useState("");
-  const [status, setStatus] = useState<
-    "idle" | "loading" | "success" | "error"
-  >("idle");
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // Compute active amount (selected preset or custom entry)
-  const getAmount = () => selected ?? Number(custom);
-
-  // Real-time check if user typed a value below 10
-  const customNum = custom.trim() !== "" ? Number(custom) : null;
-  const isBelowMin = customNum !== null && !isNaN(customNum) && customNum < 10;
-
-  const handlePay = async () => {
-    const amount = getAmount();
-    if (!amount || amount < 10) {
-      setErrorMessage("Minimum support amount is 10.");
-      setStatus("error");
-      return;
-    }
-    setStatus("loading");
-    setErrorMessage(null);
-    analytics.trackSupportClick(amount);
-    try {
-      const res = await fetch("/api/support/create-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount }),
-      });
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        setErrorMessage(errorData.error || "Payment failed. Try again.");
-        setStatus("error");
-        return;
-      }
-      const { order_id, currency, key_id } = await res.json();
-      analytics.trackPaymentInitiated(amount);
-
-      // Initialize Razorpay with public key from response or environment
-      const razorpayKey =
-        key_id || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
-      if (!razorpayKey) {
-        setErrorMessage("Payment service key missing. Please try again later.");
-        setStatus("error");
-        return;
-      }
-
-      const rzp = new window.Razorpay({
-        key: razorpayKey,
-        amount: amount * 100,
-        currency,
-        name: "Support Mohit",
-        description: "Thank you for your support!",
-        order_id,
-        handler: async (response: Record<string, string>) => {
-          try {
-            const verifyRes = await fetch("/api/support/verify", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ ...response, amount }),
-            });
-            if (!verifyRes.ok) {
-              setErrorMessage(
-                "Payment verification failed. Please contact support.",
-              );
-              setStatus("error");
-              return;
-            }
-            analytics.trackPaymentSuccess(amount, order_id);
-            setStatus("success");
-          } catch {
-            setErrorMessage(
-              "Could not confirm payment. Please contact me before retrying.",
-            );
-            setStatus("error");
-          }
-        },
-        modal: { ondismiss: () => setStatus("idle") },
-        theme: { color: "#4E85BF" },
-      });
-      rzp.on("payment.failed", () => {
-        setErrorMessage("Payment failed or cancelled. Try again.");
-        setStatus("error");
-      });
-      rzp.open();
-    } catch {
-      setErrorMessage("Unable to connect to payment gateway. Try again.");
-      setStatus("error");
-    }
-  };
-
-  return (
-    <div className="mk-support">
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" />
-      {status === "success" ? (
-        <p role="status">Thanks for the coffee!</p>
-      ) : (
-        <>
-          <div className="mk-amounts">
-            {amounts.map((value) => (
-              <button
-                key={value}
-                aria-pressed={selected === value}
-                onClick={() => {
-                  setSelected(value);
-                  setCustom("");
-                }}
-              >
-                ₹{value.toLocaleString("en-IN")}
-              </button>
-            ))}
-          </div>
-          <input
-            aria-label="Custom amount in rupees"
-            placeholder="Custom amount (₹10 minimum)"
-            value={custom}
-            type="number"
-            min={10}
-            max={100000}
-            onChange={(e) => {
-              setCustom(e.target.value);
-              setSelected(null);
-            }}
-          />
-          <button
-            className="mk-button"
-            onClick={handlePay}
-            disabled={
-              status === "loading" ||
-              !getAmount() ||
-              isBelowMin ||
-              getAmount() > 100000 ||
-              Number(custom) % 1 !== 0
-            }
-          >
-            {status === "loading"
-              ? "Opening checkout…"
-              : "Support with Razorpay"}{" "}
-            <ArrowUpRight size={16} />
-          </button>
-          {status === "error" && <p role="alert">{errorMessage}</p>}
-        </>
-      )}
-    </div>
-  );
-}
 
 function CopyLink({ text, label }: { text: string; label: string }) {
   const [state, setState] = useState("idle");
@@ -207,7 +55,6 @@ function LakeMorning() {
         <div className="mk-palace">
           <div className="mk-reflection" />
         </div>
-        <div className="mk-glimmer" />
       </div>
     </div>
   );
@@ -293,19 +140,8 @@ export function Contact({ profile, socials }: PortfolioData) {
             </div>
           </div>
         </section>
-        <section className="mk-coffee" id="support">
-          <div>
-            <Coffee size={32} strokeWidth={1.4} />
-            <h2>
-              Buy me a <i>coffee.</i>
-            </h2>
-            <p>
-              Enjoyed the trip through Jaipur? You can treat me to a coffee
-              while I build my next project.
-            </p>
-          </div>
-          <Support />
-        </section>
+      </div>
+      <div className="mk-signoff">
         <div className="mk-colophon">
           <span>
             © {new Date().getFullYear()} {profile.name}

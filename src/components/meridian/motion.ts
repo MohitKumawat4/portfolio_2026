@@ -146,14 +146,19 @@ function careerCamera(section: HTMLElement, footer: HTMLElement) {
       : unit(distance / (routeLength + sunrise * 0.4));
     set(section, "--night", t);
     set(section, "--arc", Math.sin(t * Math.PI));
-    set(section, "--morning", staticMode ? 0 : ramp(dawn, 0, 0.49));
-    // Keep the two skylines separated by the rose mist.
-    set(section, "--fort", staticMode ? 1 : 1 - ramp(dawn, 0.16, 0.42));
+    // Finish the rose sky before blending in the lake, in either direction.
+    const sunriseHandoff = 0.39;
+    set(section, "--morning", staticMode ? 0 : ramp(dawn, 0, sunriseHandoff));
+    set(
+      section,
+      "--fort",
+      staticMode ? 1 : 1 - ramp(dawn, 0.14, sunriseHandoff),
+    );
     set(footer, "--palace", ramp(dawn, 0.42, 0.54));
     const story = staticMode ? 1 : 1 - ramp(dawn, 0.01, 0.27);
     set(section, "--story", story);
     section.classList.toggle("is-dawn", story === 0);
-    set(footer, "--blend", ramp(dawn, 0.29, 0.64));
+    set(footer, "--blend", ramp(dawn, sunriseHandoff, 0.68));
     set(footer, "--dawn", ramp(dawn, 0.38, 0.91));
     // Start wide once the fort has cleared. Settle the camera before the copy.
     set(footer, "--push", ramp(dawn, 0.5, 0.9));
@@ -197,11 +202,276 @@ function careerCamera(section: HTMLElement, footer: HTMLElement) {
   };
 }
 
+// Soft-knee wheel delta compressor: preserves slow & medium scroll 1:1 while
+// smoothly saturating extreme trackpad flicks or free-spin wheel spikes.
+function compress_wheel_delta(raw_delta: number): number {
+  const abs = Math.abs(raw_delta);
+  const knee = 80;
+  if (abs <= knee) return raw_delta;
+  const excess_cap = 85;
+  const excess_scale = 170;
+  return (
+    Math.sign(raw_delta) *
+    (knee + excess_cap * Math.tanh((abs - knee) / excess_scale))
+  );
+}
+
+// Detects whether the wheel event originated inside an independently scrollable
+// nested container so dialogs/menus keep native scroll behavior.
+function has_scrollable_ancestor(
+  start: EventTarget | null,
+  delta_y: number,
+): boolean {
+  let node = start instanceof HTMLElement ? start : null;
+  while (node && node !== document.body && node !== document.documentElement) {
+    const style = getComputedStyle(node);
+    const overflow_y = style.overflowY;
+    if (
+      (overflow_y === "auto" || overflow_y === "scroll") &&
+      node.scrollHeight > node.clientHeight + 1
+    ) {
+      const can_scroll_down =
+        delta_y > 0 && node.scrollTop + node.clientHeight < node.scrollHeight - 1;
+      const can_scroll_up = delta_y < 0 && node.scrollTop > 1;
+      if (can_scroll_down || can_scroll_up) return true;
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
+
+/**
+ * Velocity-capped smooth scroll guardian:
+ * - Slow & brisk scrolling stay natural and responsive (never sluggish).
+ * - Hard flicks / free-spin wheel bursts cannot teleport past 2–4 sections
+ *   in a single stroke, ensuring scroll-driven transitions remain perceptible.
+ */
+function install_scroll_guard(
+  root: HTMLElement,
+  preference: MediaQueryList,
+): () => void {
+  const doc_el = document.documentElement;
+  const prev_scroll_behavior = doc_el.style.scrollBehavior;
+
+  let current = window.scrollY;
+  let target = window.scrollY;
+  let last_written = window.scrollY;
+  let raf_id = 0;
+  let last_time = 0;
+  let anchor_mode = false;
+
+  const get_max_scroll = () =>
+    Math.max(0, doc_el.scrollHeight - window.innerHeight);
+
+  const sync_from_native = () => {
+    const live_y = window.scrollY;
+    // Re-sync whenever native scroll moved outside our rAF loop (e.g., scrollbar drag or resize)
+    if (Math.abs(live_y - last_written) > 2) {
+      current = live_y;
+      target = live_y;
+      last_written = live_y;
+      anchor_mode = false;
+    }
+  };
+
+  const apply_behavior_mode = () => {
+    // Disable CSS smooth-scroll while rAF guard is active so they never fight
+    doc_el.style.scrollBehavior = preference.matches
+      ? prev_scroll_behavior
+      : "auto";
+  };
+
+  const stop_loop = () => {
+    if (raf_id) {
+      cancelAnimationFrame(raf_id);
+      raf_id = 0;
+    }
+    last_time = 0;
+    anchor_mode = false;
+  };
+
+  const tick = (now: number) => {
+    raf_id = 0;
+    if (preference.matches) {
+      stop_loop();
+      return;
+    }
+
+    // If user grabbed the native scrollbar mid-glide, yield immediately
+    if (Math.abs(window.scrollY - last_written) > 4) {
+      current = target = last_written = window.scrollY;
+      stop_loop();
+      return;
+    }
+
+    const dt = last_time ? Math.min(32, Math.max(4, now - last_time)) : 16;
+    last_time = now;
+
+    const max_scroll = get_max_scroll();
+    target = Math.min(max_scroll, Math.max(0, target));
+
+    const remaining = target - current;
+    if (Math.abs(remaining) < 0.5) {
+      current = target;
+      last_written = current;
+      window.scrollTo(0, current);
+      stop_loop();
+      return;
+    }
+
+    // Exponential easing paired with a smooth per-second velocity ceiling so
+    // fast scrolling stays brisk (~2.25 viewports/sec) without instant skipping.
+    const mix = 1 - Math.exp(-dt / (anchor_mode ? 110 : 85));
+    let step = remaining * mix;
+
+    const max_px_per_sec = anchor_mode
+      ? Math.max(2600, window.innerHeight * 3.1)
+      : Math.max(1900, window.innerHeight * 2.25);
+    const max_step = max_px_per_sec * (dt / 1000);
+
+    if (Math.abs(step) > max_step) {
+      step = Math.sign(step) * max_step;
+    }
+
+    current = Math.min(max_scroll, Math.max(0, current + step));
+    last_written = current;
+    window.scrollTo(0, current);
+    raf_id = requestAnimationFrame(tick);
+  };
+
+  const start_loop = () => {
+    if (!raf_id) {
+      last_time = 0;
+      raf_id = requestAnimationFrame(tick);
+    }
+  };
+
+  const on_wheel = (e: WheelEvent) => {
+    if (preference.matches) return;
+    // Allow browser pinch-to-zoom, horizontal-only gestures, open modals, and nested scroll areas
+    if (e.ctrlKey || e.metaKey) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.25) return;
+    if (document.querySelector("dialog[open]")) return;
+    if (has_scrollable_ancestor(e.target, e.deltaY)) return;
+
+    const raw_delta =
+      e.deltaMode === 1
+        ? e.deltaY * 40
+        : e.deltaMode === 2
+          ? e.deltaY * window.innerHeight
+          : e.deltaY;
+
+    if (raw_delta === 0) return;
+
+    e.preventDefault();
+    sync_from_native();
+    // If user interrupts an in-progress anchor glide, pivot from live position
+    if (anchor_mode) {
+      target = current;
+      anchor_mode = false;
+    }
+
+    const compressed = compress_wheel_delta(raw_delta);
+    const max_scroll = get_max_scroll();
+    // Cap how far ahead target can run from current (~0.78 viewport) so a
+    // single trackpad flick cannot queue multiple sections at once.
+    const max_lead = Math.max(540, window.innerHeight * 0.78);
+    const next_target = Math.min(max_scroll, Math.max(0, target + compressed));
+    target = Math.min(
+      current + max_lead,
+      Math.max(current - max_lead, next_target),
+    );
+    start_loop();
+  };
+
+  const on_key_down = (e: KeyboardEvent) => {
+    if (preference.matches) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.querySelector("dialog[open]")) return;
+
+    const active = document.activeElement;
+    if (
+      active &&
+      active.matches("input, textarea, select, button, a, [contenteditable='true']")
+    ) {
+      return;
+    }
+
+    let delta = 0;
+    if (e.key === "PageDown" || (e.key === " " && !e.shiftKey)) {
+      delta = window.innerHeight * 0.75;
+    } else if (e.key === "PageUp" || (e.key === " " && e.shiftKey)) {
+      delta = -window.innerHeight * 0.75;
+    } else {
+      return;
+    }
+
+    e.preventDefault();
+    sync_from_native();
+    // If user interrupts an in-progress anchor glide, pivot from live position
+    if (anchor_mode) {
+      target = current;
+      anchor_mode = false;
+    }
+    const max_scroll = get_max_scroll();
+    const max_lead = Math.max(600, window.innerHeight * 0.85);
+    const next_target = Math.min(max_scroll, Math.max(0, target + delta));
+    target = Math.min(
+      current + max_lead,
+      Math.max(current - max_lead, next_target),
+    );
+    start_loop();
+  };
+
+  const on_anchor_click = (e: MouseEvent) => {
+    if (preference.matches) return;
+    const anchor =
+      e.target instanceof Element
+        ? e.target.closest<HTMLAnchorElement>('a[href^="#"]')
+        : null;
+    if (!anchor) return;
+    const hash = anchor.getAttribute("href");
+    if (!hash || hash === "#") return;
+    const destination = document.querySelector<HTMLElement>(hash);
+    if (!destination) return;
+
+    e.preventDefault();
+    sync_from_native();
+    const dest_y =
+      hash === "#home"
+        ? 0
+        : Math.min(
+            get_max_scroll(),
+            Math.max(0, destination.getBoundingClientRect().top + window.scrollY),
+          );
+    target = dest_y;
+    anchor_mode = true;
+    history.pushState(null, "", hash);
+    start_loop();
+  };
+
+  apply_behavior_mode();
+  window.addEventListener("wheel", on_wheel, { passive: false });
+  window.addEventListener("keydown", on_key_down);
+  root.addEventListener("click", on_anchor_click);
+  preference.addEventListener("change", apply_behavior_mode);
+
+  return () => {
+    stop_loop();
+    doc_el.style.scrollBehavior = prev_scroll_behavior;
+    window.removeEventListener("wheel", on_wheel);
+    window.removeEventListener("keydown", on_key_down);
+    root.removeEventListener("click", on_anchor_click);
+    preference.removeEventListener("change", apply_behavior_mode);
+  };
+}
+
 export function useChoreography() {
   useEffect(() => {
     const root = document.querySelector<HTMLElement>(".meridian");
     if (!root) return;
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const teardown_scroll_guard = install_scroll_guard(root, preference);
     const scenes = Array.from(
       root.querySelectorAll<HTMLElement>("[data-scene]"),
     );
@@ -362,6 +632,7 @@ export function useChoreography() {
     preference.addEventListener("change", request);
     request();
     return () => {
+      teardown_scroll_guard();
       cancelAnimationFrame(frame);
       observer.disconnect();
       removeEventListener("scroll", request);

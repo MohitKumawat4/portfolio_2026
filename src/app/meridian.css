@@ -1069,7 +1069,7 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
   margin-top: calc(-100dvh - var(--lead));
 }
 .mk-skills:after,
-.mk-end:after {
+.mk-goodbye:after {
   content: "";
   display: block;
   height: var(--lead);
@@ -1080,7 +1080,7 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
 }
 .mk-toolbox,
 .mk-evening,
-.mk-goodbye {
+.mk-postmark {
   position: sticky;
   top: 0;
 }
@@ -1455,11 +1455,17 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    linear-gradient(transparent 81%, #0713268a),
-    url(/meridian/ramparts.webp) center bottom/100% 100% no-repeat;
-  mask-image: linear-gradient(transparent 36%, #000 58%);
   opacity: var(--fort, 1);
+  background: url(/meridian/ramparts.webp) center bottom/100% 100% no-repeat;
+  mask-image: linear-gradient(transparent 36%, #000 58%);
+}
+/* A gradient in the same background as the fort invalidates the whole
+   image during the fade in Chromium. Shade just the bottom edge. */
+.mk-ramparts:after {
+  content: "";
+  position: absolute;
+  inset: 81% 0 0;
+  background: linear-gradient(transparent, #0713268a);
 }
 .mk-sky {
   position: absolute;
@@ -1477,7 +1483,7 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
       0
     )
     scale(calc(1.02 + var(--arc) * 0.08));
-  opacity: calc(0.3 + 0.44 * var(--arc) - 0.2 * var(--morning));
+  opacity: calc(0.3 + 0.44 * var(--arc));
 }
 .mk-stars {
   position: absolute;
@@ -1521,7 +1527,6 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
   animation-play-state: paused;
 }
 .mk-sky:after {
-  opacity: calc(1 - var(--morning));
   content: "";
   position: absolute;
   inset: 0;
@@ -1548,6 +1553,7 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
   );
 }
 .mk-first-light {
+  z-index: 1;
   position: absolute;
   inset: 0;
   background:
@@ -1662,12 +1668,8 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
 }
 @media (max-width: 900px) {
   .mk-ramparts {
-    background-size:
-      cover,
-      max(100%, 148dvh) 83%;
-    background-position:
-      center,
-      61% bottom;
+    background-size: max(100%, 148dvh) 83%;
+    background-position: 61% bottom;
   }
 }
 @media (max-width: 660px) {
@@ -1675,12 +1677,8 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
     padding-top: 8dvh;
   }
   .mk-ramparts {
-    background-size:
-      cover,
-      max(100%, 128dvh) 72%;
-    background-position:
-      center,
-      60% bottom;
+    background-size: max(100%, 128dvh) 72%;
+    background-position: 60% bottom;
   }
   .mk-job {
     max-width: 100%;
@@ -1753,14 +1751,15 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
 .mk-end {
   --push: 1;
 }
-.mk-goodbye {
-  opacity: var(--blend, 1);
+.mk-signoff {
   background: #09182d;
   color: #fffbf3;
 }
+/* Only the lake is pinned and blended. Keep the credits
+   out of the translucent surface, even when the viewport is very short. */
 .mk-postmark {
-  isolation: isolate;
-  position: relative;
+  contain: paint;
+  opacity: var(--blend, 1);
   height: max(100dvh, 660px);
   overflow: hidden;
   text-align: center;
@@ -1825,14 +1824,17 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
   background: radial-gradient(ellipse at 30% 64%, #ffe6ca91, transparent 70%);
   transform: translateX(calc(-18% + 16% * var(--dawn)));
 }
-.mk-water,
-.mk-glimmer {
+.mk-water {
   position: absolute;
   inset: calc(var(--line) - 2.4%) -5% -14%;
   background: url(/meridian/lake.webp) center/100% 100%;
   transform-origin: center top;
-  transform: perspective(95dvh) rotateX(27deg)
-    scaleY(calc(0.94 + 0.42 * var(--push)));
+  /* A single texture avoids interference between moving rows of ripples. */
+  transform: scale(
+    calc(1 + 0.12 * var(--push)),
+    calc(0.97 + 0.38 * var(--push))
+  );
+  animation: mk-reflect 4s ease-in-out infinite alternate;
 }
 .mk-palace {
   position: absolute;
@@ -1855,14 +1857,6 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
   mask-image: linear-gradient(transparent 12%, black 92%);
   filter: blur(2px);
 }
-.mk-glimmer {
-  mask-image: repeating-linear-gradient(
-    transparent 0 2px,
-    #0009 3px,
-    transparent 6px
-  );
-  animation: mk-reflect 4s ease-in-out infinite alternate;
-}
 .mk-morning:after {
   content: "";
   background: linear-gradient(
@@ -1872,7 +1866,25 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
     #09182d
   );
 }
-.mk-end:not(.is-playing) :is(.mk-birds, .mk-birds path, .mk-glimmer) {
+/* Keep the crossfade on the compositor and cache each moving plane at
+   its own size instead of repainting the entire scene as the camera moves. */
+.mk-career.is-playing
+  :is(.mk-ramparts, .mk-first-light, .mk-route, .mk-milestones, h2),
+.mk-end.is-playing :is(.mk-postmark, .mk-from, .mk-reach, .mk-postmark h2) {
+  will-change: opacity;
+}
+.mk-career.is-playing .mk-moon,
+.mk-end.is-playing
+  :is(
+    .mk-aravalli,
+    .mk-morning-mist,
+    .mk-solar-disc,
+    .mk-palace,
+    .mk-reflection
+  ) {
+  will-change: transform;
+}
+.mk-end:not(.is-playing) :is(.mk-birds, .mk-birds path, .mk-water) {
   animation-play-state: paused;
 }
 .mk-from,
@@ -1941,31 +1953,8 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
 .mk-options > * {
   gap: 6px;
 }
-.mk-coffee {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 8vw;
-  padding: clamp(32px, 6svh, 80px) 0 clamp(60px, 11svh, 130px);
-  width: min(88%, 1080px);
-  margin: auto;
-}
-.mk-coffee h2 {
-  margin: 16px 0;
-  font-size: clamp(40px, 4.7vw, 72px);
-}
-.mk-coffee i,
-.mk-coffee > div:first-child svg {
-  color: #ffc8ac;
-}
-.mk-coffee p {
-  color: #d5dde9;
-  max-width: 26em;
-}
-.mk-support input,
 .mk-composer input,
-.mk-composer textarea,
-.mk-amounts button {
+.mk-composer textarea {
   display: block;
   width: 100%;
   border: 1px solid #fff5;
@@ -1974,7 +1963,6 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
   background: #11243c;
   margin-bottom: 12px;
 }
-.mk-support .mk-button,
 .mk-composer .mk-button {
   background: var(--paper);
   color: var(--ink);
@@ -1982,20 +1970,6 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
   font-size: 14px;
   padding: 14px;
 }
-.mk-support .mk-button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-.mk-amounts {
-  display: flex;
-  gap: 8px;
-  font-size: 14px;
-}
-.mk-amounts button[aria-pressed="true"] {
-  background: #fff1e4;
-  color: #162032;
-}
-.mk-support input::placeholder,
 .mk-composer input::placeholder,
 .mk-composer textarea::placeholder {
   color: #c5d1de;
@@ -2061,10 +2035,6 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
   }
 }
 @media (max-width: 760px) {
-  .mk-coffee {
-    grid-template-columns: 1fr;
-    gap: 26px;
-  }
   .mk-from span:last-child {
     gap: 6px;
   }
@@ -2525,7 +2495,7 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
     margin-top: 0;
   }
   .mk-toolbox,
-  .mk-goodbye {
+  .mk-postmark {
     position: relative;
   }
   .mk-job {
@@ -2535,10 +2505,7 @@ html:has(:is(.mk-case dialog, .mk-composer)[open]) {
     margin-bottom: 5svh;
   }
   .mk-ramparts {
-    background-size:
-      cover,
-      auto 74svh;
-    padding-bottom: 38svh;
+    background-size: auto 74svh;
   }
 }
 @media (max-width: 760px) {
