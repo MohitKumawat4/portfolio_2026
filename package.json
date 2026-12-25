@@ -16,6 +16,8 @@
     "@splinetool/react-spline": "^4.1.0",
     "@splinetool/runtime": "^1.12.97",
     "@studio-freight/lenis": "^1.0.42",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "@types/nodemailer": "^8.0.0",
     "@types/three": "^0.182.0",
     "class-variance-authority": "^0.7.1",

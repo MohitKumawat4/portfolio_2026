@@ -6,12 +6,12 @@
 // Personal Information
 export const personalInfo = {
   name: "Mohit Kumawat",
-  title: "Front-end Developer",
+  title: "Full-Stack Developer",
   subtitle: "Modern Web Development",
   email: "mohitkumawat23564@gmail.com",
   location: "Jaipur, India",
   bio: "Building custom web solutions, AI integrations, and automation systems. From concept to deployment.",
-  resumeUrl: "/Mohit-Resume-2026.pdf",
+  resumeUrl: "/Mohit_Kumawat_Resume.pdf",
 };
 
 // Navigation Items
@@ -61,7 +61,7 @@ export const projects = [
   {
     id: 1,
     title: "Ultima",
-    description: "Precision task orchestration platform with drag-and-drop workload balancing, role isolation, and sub-second live state sync.",
+    description: "A task board with separate workspaces for managers and employees. Managers drag assignments between people, while employees see only their own tasks.",
     image: "/projects/ultima.png",
     fullImage: "/projects/ultima-full.png",
     tags: ["Next.js 16", "Supabase", "TypeScript", "Tailwind CSS"],
@@ -75,7 +75,7 @@ export const projects = [
   {
     id: 2,
     title: "Strike",
-    description: "Personal email intelligence dashboard that ingests Gmail via Google Pub/Sub, synthesizes AI summaries with Gemini, and delivers real-time WhatsApp alerts.",
+    description: "I built Strike to catch urgent email across multiple Gmail accounts. It filters promotional mail, summarizes important messages and sends them to WhatsApp.",
     image: "/projects/strike.png",
     fullImage: "/projects/strike-full.png",
     tags: ["Next.js", "Gemini AI", "WhatsApp API", "Pub/Sub"],
@@ -89,7 +89,7 @@ export const projects = [
   {
     id: 4,
     title: "3D Portfolio",
-    description: "Immersive 3D interactive portfolio featuring custom WebGL shaders, kinetic stacking cards, and sleek micro-interactions.",
+    description: "My earlier portfolio paired interactive 3D scenes with a contact form and a payment flow for visitors who wanted to support my work.",
     image: "/projects/portfolio.png",
     fullImage: "/projects/portfolio-full.png",
     tags: ["Next.js 16", "Three.js / R3F", "Framer Motion", "Tailwind CSS"],
@@ -130,26 +130,26 @@ export const experiences = [
     role: "Web Development Intern",
     startDate: "Jul 2024",
     duration: "Sept 2024",
-    description: "Worked as a web development intern in Jaipur.",
+    description: "I built interactive components and learned how to take a design from mockup to responsive web page.",
     technologies: ["Web Development"],
   },
   {
     id: 2,
-    company: "Sunrays Image Pvt LTD",
-    role: "Software Developer Intern",
+    company: "Sunrays Image Pvt. Ltd.",
+    role: "Software Developer Engineer",
     startDate: "Nov 2025",
     duration: "Jan 2026",
-    description: "Worked as a Software Developer Intern.",
+    description: "I built responsive web features using React, Next.js and Tailwind CSS.",
     technologies: ["Software Development"],
   },
   {
     id: 3,
-    company: "LawDocs.in",
-    role: "Software Developer Intern",
+    company: "LawDocs Comply",
+    role: "Software Development Engineer",
     startDate: "Feb 2026",
-    duration: "Present",
-    description: "Working on RBI compliance software and loan origination system.",
-    technologies: ["Compliance Software", "Loan Origination"],
+    duration: "Aug 2026",
+    description: "I built real-time compliance dashboards and AI-assisted document workflows for legal teams.",
+    technologies: ["React", "Node.js", "MongoDB", "Socket.IO"],
   },
 ];
 
@@ -166,8 +166,8 @@ export const testimonials = [
 
 // SEO Metadata
 export const seoConfig = {
-  title: "Mohit Kumawat | Front-end Developer",
-  description: "Portfolio of Mohit Kumawat — Front-end developer specializing in Next.js, React, and modern web development.",
+  title: "Mohit Kumawat | Full-Stack Developer",
+  description: "Mohit Kumawat builds web products in Jaipur with Next.js, React, TypeScript and PostgreSQL.",
   keywords: ["Mohit Kumawat", "Front-end Developer", "Web Developer", "Next.js", "React", "India"],
   ogImage: "/mk.png",
   siteUrl: "https://yourwebsite.com",

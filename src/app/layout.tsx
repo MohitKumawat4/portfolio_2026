@@ -4,8 +4,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://mohitkumawat.in"),
-  title: "Mohit Kumawat — Full Stack & Front-End Developer | mohitkumawat.in",
-  description: "Mohit Kumawat is a Full Stack & Front-End Developer from Jaipur, India. Specializing in modern web applications, Next.js, React, 3D WebGL experiences, and scalable cloud solutions.",
+  title: "Mohit Kumawat — Full-Stack Developer | mohitkumawat.in",
+  description: "Mohit Kumawat is a Full-Stack Developer from Jaipur, India. Specializing in modern web applications, Next.js, React, 3D WebGL experiences, and scalable cloud solutions.",
   keywords: [
     "Mohit Kumawat developer",
     "Mohit Kumawat software engineer",
@@ -74,12 +74,12 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://mohitkumawat.in",
     siteName: "Mohit Kumawat — Full Stack Developer",
-    title: "Mohit Kumawat — Full Stack & Front-End Developer",
-    description: "Software engineer and front-end developer building high-performance web applications and 3D web experiences. Based in Jaipur, India, available worldwide.",
+    title: "Mohit Kumawat — Full-Stack Developer",
+    description: "Full-stack developer building high-performance web applications and 3D web experiences. Based in Jaipur, India, available worldwide.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mohit Kumawat — Full Stack & Front-End Developer",
+    title: "Mohit Kumawat — Full-Stack Developer",
     description: "Software engineer building web apps, 3D experiences, and modern SaaS platforms. Based in India.",
     creator: "@MohitKumawat4",
   },
@@ -123,8 +123,8 @@ export default function RootLayout({
     familyName: "Kumawat",
     url: "https://mohitkumawat.in",
     image: "https://mohitkumawat.in/mk.png",
-    jobTitle: "Front-end & Full Stack Developer",
-    description: "Mohit Kumawat is a software engineer and front-end developer from Jaipur, Rajasthan, India specializing in modern web applications, 3D interactive interfaces, and scalable full-stack development.",
+    jobTitle: "Full-Stack Developer",
+    description: "Mohit Kumawat is a full-stack developer from Jaipur, Rajasthan, India specializing in modern web applications, 3D interactive interfaces, and scalable full-stack development.",
     email: "mohitkumawat23564@gmail.com",
     telephone: "+919772777565",
     nationality: { "@type": "Country", name: "India" },
@@ -140,7 +140,7 @@ export default function RootLayout({
     },
     sameAs: [
       "https://github.com/MohitKumawat4",
-      "https://www.linkedin.com/in/mohit-kumawat",
+      "https://www.linkedin.com/in/mohitkumawat9",
     ],
     knowsAbout: [
       "Full Stack Web Development",
@@ -162,11 +162,6 @@ export default function RootLayout({
       occupationalCategory: "15-1252.00",
       skills: "JavaScript, TypeScript, React, Next.js, Node.js, Three.js, Tailwind CSS",
     },
-    worksFor: {
-      "@type": "Organization",
-      name: "LawDocs.in",
-      url: "https://lawdocs.in",
-    },
   };
 
   const websiteJsonLd = {
@@ -174,7 +169,7 @@ export default function RootLayout({
     "@type": "WebSite",
     "@id": "https://mohitkumawat.in/#website",
     url: "https://mohitkumawat.in",
-    name: "Mohit Kumawat — Front-end & Full Stack Developer Portfolio",
+    name: "Mohit Kumawat — Full-Stack Developer Portfolio",
     description: "Portfolio of Mohit Kumawat, a software engineer specializing in front-end development, 3D web experiences, and full stack applications.",
     publisher: { "@id": "https://mohitkumawat.in/#person" },
     inLanguage: "en-US",
@@ -218,9 +213,8 @@ export default function RootLayout({
         <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#0a0a0a" />
+        <meta name="theme-color" content="#faf9f6" />
         <link rel="canonical" href="https://mohitkumawat.in" />
-        <link rel="preload" href="/assets/hero-poster.jpg" as="image" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

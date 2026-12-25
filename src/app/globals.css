@@ -1,5 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Inter";
+  src: url(/meridian/fonts/inter-latin-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url(/meridian/fonts/instrument-serif-latin-400-normal.woff2) format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  src: url(/meridian/fonts/instrument-serif-latin-400-italic.woff2) format("woff2");
+  font-display: swap;
+}
 
 @theme inline {
   --color-bg: #0a0a0a;
@@ -128,4 +145,77 @@ body {
 
 .animate-fade-rise-3 {
   animation: fade-rise 0.8s ease-out 0.6s both;
+}
+
+/* Public portfolio */
+.light-portfolio {
+  color-scheme: light;
+  color: #232925;
+  background: #faf9f6;
+}
+
+body:has(.light-portfolio) { background: #faf9f6; }
+.light-portfolio ::selection { background: #d9d5ef; color: #22292a; }
+.light-portfolio :focus-visible { outline: 3px solid #49685f; outline-offset: 3px; }
+.light-portfolio .accent-gradient-text,
+.light-portfolio .hero-heading {
+  background-image: linear-gradient(105deg, #344b48, #575372);
+}
+.light-portfolio #skills { background: #f1f4ef; }
+.light-portfolio #experience { background: #faf9f6; }
+.light-portfolio #hire { background: #eff3f3; }
+.light-portfolio #support { background: #f8f4f1; }
+.light-portfolio footer { background: #fff; }
+.portfolio-hero {
+  width: min(100% - 8rem, 83rem);
+  min-height: min(100svh, 64rem);
+  margin: auto;
+  padding: 8rem 2rem 5rem;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1rem, 3vw, 4rem);
+}
+.hero-copy > p:first-child { display: flex; align-items: center; gap: .8rem; font-family: monospace; }
+.hero-copy > p:first-child::before { content: ''; width: 2rem; height: 1px; background: #5e7366; }
+.hero-copy h1 { font-size: clamp(4rem, 7.9vw, 8.2rem); font-weight: 400; letter-spacing: -.055em; margin-bottom: 1.6rem; }
+.hero-copy > p:nth-of-type(3) { max-width: 31rem; font-size: 1rem; }
+.folio-art {
+  aspect-ratio: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  background: radial-gradient(circle, #a5aaa566 .8px, transparent 1px) center / 17px 17px;
+  mask-image: radial-gradient(ellipse, black 45%, transparent 75%);
+}
+.folio-stack { width: 58%; aspect-ratio: 1; position: relative; margin-top: -13%; }
+.folio-sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: 13%;
+  border: 1px solid #ffffffcf;
+  box-shadow: inset -3px -5px 5px #51566436, inset 3px 4px 4px #ffffffea, 9px 16px 18px #3d3e481f;
+  transform: rotate(-33deg) skew(17deg, 8deg) scaleY(.8);
+}
+.folio-peach { translate: -3% 31%; background: linear-gradient(135deg, #fff1d9, #e2ad9d); }
+.folio-lilac { translate: -2% 20%; background: linear-gradient(135deg, #f2eafa, #a9a5d0); }
+.folio-mint { translate: -1% 10%; background: linear-gradient(135deg, #edf9e9, #a0cbbd); }
+.folio-cover {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: repeating-radial-gradient(ellipse at 95% 100%, transparent 0 12px, #687e7d33 13px, transparent 14px),
+    linear-gradient(120deg, #f9faf2 6%, #d9e7df 38%, #e4dff0 67%, #fff1dc);
+}
+.folio-cover span { font: italic 400 clamp(3rem, 6.5vw, 7rem)/1 'Instrument Serif', Georgia, serif; letter-spacing: -.09em; color: #384744; text-shadow: 0 1px #fff; }
+@media (max-width: 767px) {
+  .portfolio-hero { width: 100%; padding: 7.75rem 1.5rem 2rem; grid-template-columns: 1fr; gap: 0; }
+  .folio-art { width: min(100%, 29rem); margin: .5rem auto 0; aspect-ratio: 1.4; }
+  .hero-copy h1 { font-size: clamp(4rem, 14vw, 6rem); }
+  .skill-orbit { transform: scale(.53); }
+}
+@media (max-width: 370px) { .skill-orbit { transform: scale(.44); } }
+@media (prefers-reduced-motion: reduce) {
+  .light-portfolio *, .light-portfolio *::before, .light-portfolio *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
