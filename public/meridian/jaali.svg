@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-550 -550 1100 1100">
+  <!-- Pink sandstone, scalloped niches and inset flowers around a 1000-unit opening. -->
+  <defs>
+    <linearGradient id="sandstone" x2="0.6" y2="1">
+      <stop stop-color="#8c3833"/><stop offset=".25" stop-color="#e9a17e"/>
+      <stop offset=".48" stop-color="#bf6954"/><stop offset=".7" stop-color="#843833"/>
+      <stop offset="1" stop-color="#dc815b"/>
+    </linearGradient>
+    <g id="niche" stroke="#ffd8b1" stroke-width="1.6">
+      <path fill="#783b39" d="M-22-508 Q-26-517-17-518 Q-19-526-9-525 Q-9-530 0-534 Q9-530 9-525 Q19-526 17-518 Q26-517 22-508Z"/>
+      <path fill="#ffbc90" stroke="none" d="M0-510Q-10-519 0-527Q10-519 0-510M-3-510Q-14-508-16-517Q-7-517-3-510M3-510Q14-508 16-517Q7-517 3-510"/>
+      <path fill="#314a55" d="M28-512l-6-11 5-6 6 6Z"/>
+    </g>
+    <g id="bay">
+      <use xlink:href="#niche"/><use xlink:href="#niche" transform="rotate(6)"/>
+      <use xlink:href="#niche" transform="rotate(12)"/><use xlink:href="#niche" transform="rotate(18)"/>
+      <use xlink:href="#niche" transform="rotate(24)"/>
+    </g>
+    <g id="quarter">
+      <use xlink:href="#bay"/><use xlink:href="#bay" transform="rotate(30)"/><use xlink:href="#bay" transform="rotate(60)"/>
+    </g>
+  </defs>
+  <g fill="none">
+    <circle r="520" stroke="url(#sandstone)" stroke-width="44"/>
+    <circle r="542" stroke="#833e33" stroke-width="2"/>
+    <circle r="537" stroke="#ffddba" stroke-width="3"/>
+    <circle r="506" stroke="#ffe6c8" stroke-width="3"/>
+    <circle r="501" stroke="#66282a" stroke-width="4"/>
+    <circle r="498" stroke="#fff0d1" stroke-width="2"/>
+  </g>
+  <use xlink:href="#quarter"/><use xlink:href="#quarter" transform="rotate(90)"/>
+  <use xlink:href="#quarter" transform="rotate(180)"/><use xlink:href="#quarter" transform="rotate(270)"/>
+</svg>

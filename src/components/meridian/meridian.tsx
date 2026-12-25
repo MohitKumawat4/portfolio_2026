@@ -1,25 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ArrowDown,
-  ArrowDownRight,
-  ArrowUpRight,
-  Menu,
-  Minus,
-  Plus,
-  X,
-} from "lucide-react";
-import type {
-  PortfolioData,
-  PortfolioProfile,
-  PortfolioProject,
-} from "@/lib/portfolio-data";
+import { ArrowDown, ArrowDownRight, ArrowUpRight, Menu, X } from "lucide-react";
+import type { PortfolioData, PortfolioProfile } from "@/lib/portfolio-data";
+import { Birds, SkylineMask } from "./scenery";
+import { Work } from "./work";
+import { Practice } from "./practice";
 import { Portrait } from "./portrait";
 import { Contact } from "./contact";
 import { useChoreography } from "./motion";
 
-const number = (i: number) => String(i).padStart(2, "0");
 const links = [
   ["About", "about"],
   ["Work", "work"],
@@ -107,7 +97,12 @@ function Introduction({ profile }: { profile: PortfolioProfile }) {
       <section id="home" data-scene="intro" className="mk-intro">
         <Header />
         <div className="mk-stage">
-          <div aria-hidden="true" className="mk-dawn" />
+          <div aria-hidden="true" className="mk-dawn">
+            <div className="mk-distant" />
+            <div className="mk-fort" />
+          </div>
+          <div className="mk-vapour" aria-hidden="true" />
+          <Birds />
           <div className="mk-light" />
           <div className="mk-instrument">
             <Dial />
@@ -163,6 +158,9 @@ function Introduction({ profile }: { profile: PortfolioProfile }) {
         </div>
       </section>
       <section id="about" data-scene="about" className="mk-about">
+        <div className="mk-terrace" aria-hidden="true">
+          <div />
+        </div>
         <div className="mk-dusk" aria-hidden="true" />
         <span className="mk-micro mk-label">01 &nbsp; / &nbsp; About me</span>
         <h2>
@@ -187,195 +185,33 @@ function Introduction({ profile }: { profile: PortfolioProfile }) {
             profile.about_paragraphs.map((text) => <p key={text}>{text}</p>)
           )}
         </div>
-        <svg
-          viewBox="0 0 320 200"
-          className="mk-bridge"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            pathLength="1"
-            d="M0 1C270 1 323 58 212 83S106 28 150 59S160 126 160 200"
-            stroke="currentColor"
-          />
-        </svg>
-      </section>
-    </>
-  );
-}
-
-function Passage() {
-  return (
-    <section
-      className="mk-passage"
-      data-scene="window"
-      aria-labelledby="work-title"
-    >
-      <div className="mk-window">
-        <div className="mk-gate" />
-        <div className="mk-ray" aria-hidden="true" />
-        <div className="mk-rim" />
-        <div className="mk-rim inner" />
-        <div className="mk-gate-title">
-          <span className="mk-micro">02 &nbsp; / &nbsp; Portfolio</span>
-          <h2 id="work-title">
-            Selected <i>work</i>
-          </h2>
-          <a href="#work" aria-label="Continue to projects">
-            <ArrowDown size={23} />
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Project({
-  project: p,
-  index,
-}: {
-  project: PortfolioProject;
-  index: number;
-}) {
-  const extra = [p.problem, p.architecture, p.outcome].filter(Boolean);
-  const brand = p.image_url === "/meridian/registration.svg";
-  return (
-    <article className="mk-case" data-scene="case">
-      <span aria-hidden="true" className="mk-marker" />
-      <div className="mk-frame">
-        <div className={"mk-cover" + (brand ? " mk-registration" : "")}>
-          {p.image_url /* eslint-disable-next-line @next/next/no-img-element */ && (
-            <img
-              src={p.image_url}
-              loading="lazy"
-              alt={brand ? "" : p.title + " project preview"}
+        <div className="mk-bridge" aria-hidden="true">
+          <svg viewBox="0 0 360 500" preserveAspectRatio="none" fill="none">
+            <defs>
+              <path
+                id="mk-ribbon"
+                pathLength="1"
+                d="M72 4 C300 6 344 107 211 115 C68 123 141 28 194 105 S257 214 143 272 S88 366 181 389 S180 453 180 500"
+              />
+            </defs>
+            <use
+              href="#mk-ribbon"
+              stroke="#ff683d"
+              strokeWidth="7"
+              opacity=".52"
             />
-          )}
-          {(brand || !p.image_url) && <strong>{p.title}</strong>}
-          {p.image_url === "/meridian/jawai.webp" && (
-            <span className="mk-travel">
-              Aravali <i>Roots</i>
-            </span>
-          )}
+            <use href="#mk-ribbon" stroke="#b93d34" strokeWidth="2.8" />
+            <use href="#mk-ribbon" stroke="#fff4da" strokeWidth="1.35" />
+            <use
+              href="#mk-ribbon"
+              className="mk-tip"
+              stroke="#fff9e2"
+              strokeWidth="5"
+            />
+          </svg>
         </div>
-      </div>
-      <div className="mk-caption">
-        <span className="mk-micro">
-          {number(index + 1)} &nbsp; / &nbsp; {p.type}
-        </span>
-        <h3>{p.title}</h3>
-        <p>{p.description}</p>
-        <div className="mk-tags">
-          {p.tags.map((tag) => (
-            <span key={tag}>{tag}</span>
-          ))}
-        </div>
-        {(extra.length > 0 || p.details) && (
-          <details>
-            <summary>
-              Project details <Plus size={17} />
-              <Minus size={17} />
-            </summary>
-            {(extra.length ? extra : [p.details]).map((t) => (
-              <p key={t}>{t}</p>
-            ))}
-          </details>
-        )}
-      </div>
-    </article>
-  );
-}
-
-function Work({ projects }: Pick<PortfolioData, "projects">) {
-  return (
-    <>
-      <Passage />
-      <section
-        className="mk-projects"
-        id="work"
-        data-scene="gallery"
-        aria-label="Project gallery"
-      >
-        <div id="projects" />
-        <div className="mk-trace" aria-hidden="true">
-          <div />
-        </div>
-        <div className="mk-workhead mk-micro">
-          <span>Project index</span>
-          <span>01 — {number(projects.length)}</span>
-        </div>
-        {projects.map((project, index) => (
-          <Project key={project.id} project={project} index={index} />
-        ))}
       </section>
     </>
-  );
-}
-
-function Practice({ skills, experiences, education }: PortfolioData) {
-  const categories = Array.from(new Set(skills.map((s) => s.category)));
-  return (
-    <div className="mk-paper" data-scene="history">
-      <div className="mk-paper-top" aria-hidden="true" />
-      <div className="mk-trace" aria-hidden="true">
-        <div />
-      </div>
-      <section id="skills" data-scene="craft" className="mk-chapter">
-        <div>
-          <span className="mk-micro mk-label">03 &nbsp; / &nbsp; Skills</span>
-          <h2>
-            Tools of
-            <br /> the <i>trade.</i>
-          </h2>
-          <div className="mk-craft-dial" aria-hidden="true">
-            <Dial />
-          </div>
-        </div>
-        <div className="mk-list">
-          {categories.map((category) => (
-            <div className="mk-entry" data-scene="entry" key={category}>
-              <h3>{category}</h3>
-              <p>
-                {skills
-                  .filter((s) => s.category === category)
-                  .map((s) => s.name)
-                  .join("  ·  ")}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-      <section id="experience" data-scene="career" className="mk-chapter">
-        <div>
-          <span className="mk-micro mk-label">
-            04 &nbsp; / &nbsp; Experience
-          </span>
-          <h2>
-            Along <br />
-            the <i>way.</i>
-          </h2>
-        </div>
-        <div className="mk-list">
-          {experiences.map((job) => (
-            <article data-scene="entry" className="mk-entry" key={job.id}>
-              <span className="mk-micro">
-                {job.start_date} — {job.duration}
-              </span>
-              <h3>{job.company}</h3>
-              <strong>{job.role}</strong>
-              <p>{job.description}</p>
-            </article>
-          ))}
-          {education.map((edu) => (
-            <article data-scene="entry" className="mk-entry" key={edu.id}>
-              <span className="mk-micro">{edu.duration}</span>
-              <h3>{edu.degree}</h3>
-              <p>{edu.institution}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-    </div>
   );
 }
 
@@ -383,6 +219,7 @@ export function Meridian({ data }: { data: PortfolioData }) {
   useChoreography();
   return (
     <main className="meridian">
+      <SkylineMask />
       <div className="mk-progress" aria-hidden="true" />
       <Introduction profile={data.profile} />
       {data.projects.length > 0 && <Work projects={data.projects} />}
