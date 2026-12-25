@@ -43,14 +43,14 @@ function follow(request: () => void) {
 
 // In units of one pair's reading distance. The first pair is centred at
 // 1.15 strides and the last at count + .15, leaving room for both gates.
-function galleryCamera(gallery: HTMLElement, skills: HTMLElement) {
+function galleryCamera(gallery: HTMLElement, practice: HTMLElement) {
   const pairs = Array.from(gallery.querySelectorAll<HTMLElement>(".mk-pair"));
   const title = gallery.querySelector<HTMLElement>(".mk-gate-title")!;
   const ring = gallery.querySelector<HTMLElement>(".mk-portal")!;
   const courtyard = gallery.querySelector<HTMLElement>(".mk-courtyard")!;
   const city = gallery.querySelector<HTMLElement>(".mk-city")!;
-  const evening = skills.querySelector<HTMLElement>(".mk-evening")!;
-  const rows = Array.from(skills.querySelectorAll<HTMLElement>(".mk-group"));
+  const evening = practice.querySelector<HTMLElement>(".mk-evening")!;
+  const rows = Array.from(practice.querySelectorAll<HTMLElement>(".mk-group"));
   return (progress: number, w: number, h: number, staticMode: boolean) => {
     const count = pairs.length;
     const t = progress * (count + 2);
@@ -92,9 +92,9 @@ function galleryCamera(gallery: HTMLElement, skills: HTMLElement) {
     set(evening, "--crossing", staticMode ? 1 : exit);
     const reveal = staticMode ? 1 : unit((t - count - 1.33) / 0.59);
     const pointerEvents = reveal === 0 ? "none" : "";
-    if (skills.style.pointerEvents !== pointerEvents)
-      skills.style.pointerEvents = pointerEvents;
-    set(skills, "--heading", ramp(reveal, 0, 0.55));
+    if (practice.style.pointerEvents !== pointerEvents)
+      practice.style.pointerEvents = pointerEvents;
+    set(practice, "--heading", ramp(reveal, 0, 0.55));
     rows.forEach((row, i) => {
       const start = 0.08 + (i / Math.max(1, rows.length - 1)) * 0.41;
       set(row, "--enter", ramp(reveal, start, start + 0.51));
@@ -117,7 +117,13 @@ function galleryCamera(gallery: HTMLElement, skills: HTMLElement) {
   };
 }
 
-function careerCamera(section: HTMLElement, footer: HTMLElement) {
+function careerCamera(
+  practice: HTMLElement,
+  section: HTMLElement,
+  footer: HTMLElement,
+) {
+  const view = practice.querySelector<HTMLElement>(".mk-evening")!;
+  const toolbox = practice.querySelector<HTMLElement>(".mk-toolbox")!;
   const jobs = Array.from(section.querySelectorAll<HTMLElement>(".mk-job"));
   const nodes = Array.from(
     section.querySelectorAll<HTMLAnchorElement>(".mk-route a"),
@@ -127,37 +133,37 @@ function careerCamera(section: HTMLElement, footer: HTMLElement) {
   );
   const lengths = traces.map((path) => path.getTotalLength());
   const beacon = section.querySelector<HTMLElement>(".mk-beacon")!;
-  // The last part of the pin belongs to sunrise. Drive the sky, landmark,
-  // and lettering with the same filtered distance as the checkpoint light.
   return (
     distance: number,
     length: number,
+    twilight: number,
     sunrise: number,
     staticMode: boolean,
   ) => {
-    const routeLength = Math.max(1, length - sunrise);
-    const steps = (distance / routeLength) * (jobs.length + 0.1);
+    // The sun sets before the first checkpoint. Let the upper sky cool
+    // while daylight still reaches the ridge, then turn on the city lights.
+    const dusk = staticMode ? 0 : unit(distance / Math.max(1, twilight));
+    set(view, "--pullback", smooth(dusk));
+    set(view, "--sunset", Math.sin(Math.PI * dusk) ** 2);
+    set(view, "--sky", ramp(dusk, 0.1, 0.75));
+    set(view, "--lights", ramp(dusk, 0.38, 0.98));
+    set(toolbox, "--tools", 1 - ramp(dusk, 0, 0.42));
+
+    const routeLength = Math.max(1, length - twilight - sunrise);
+    const traveled = Math.max(0, distance - twilight);
+    const steps = (traveled / routeLength) * (jobs.length + 0.1);
     const position = Math.min(jobs.length - 1, Math.max(0, steps - 0.5));
     const dawn = staticMode
       ? 1
-      : unit((distance - routeLength) / Math.max(1, sunrise));
-    const t = staticMode
-      ? 0.42
-      : unit(distance / (routeLength + sunrise * 0.4));
-    set(section, "--night", t);
-    set(section, "--arc", Math.sin(t * Math.PI));
-    // Finish the rose sky before blending in the lake, in either direction.
+      : unit((traveled - routeLength) / Math.max(1, sunrise));
     const sunriseHandoff = 0.39;
-    set(section, "--morning", staticMode ? 0 : ramp(dawn, 0, sunriseHandoff));
-    set(
-      section,
-      "--fort",
-      staticMode ? 1 : 1 - ramp(dawn, 0.14, sunriseHandoff),
-    );
+    set(view, "--morning", staticMode ? 0 : ramp(dawn, 0, sunriseHandoff));
     set(footer, "--palace", ramp(dawn, 0.42, 0.54));
-    const story = staticMode ? 1 : 1 - ramp(dawn, 0.01, 0.27);
+    const story = staticMode
+      ? 1
+      : ramp(dusk, 0.48, 0.91) * (1 - ramp(dawn, 0.01, 0.27));
     set(section, "--story", story);
-    section.classList.toggle("is-dawn", story === 0);
+    section.classList.toggle("is-hidden", story === 0);
     set(footer, "--blend", ramp(dawn, sunriseHandoff, 0.68));
     set(footer, "--dawn", ramp(dawn, 0.38, 0.91));
     // Start wide once the fort has cleared. Settle the camera before the copy.
@@ -478,11 +484,14 @@ export function useChoreography() {
     const progressBar = root.querySelector<HTMLElement>(".mk-progress")!;
     const gallery = root.querySelector<HTMLElement>(".mk-projects");
     const career = root.querySelector<HTMLElement>(".mk-career");
-    const skills = root.querySelector<HTMLElement>(".mk-skills")!;
+    const practice = root.querySelector<HTMLElement>(".mk-practice")!;
+    const toolbox = practice.querySelector<HTMLElement>(".mk-toolbox")!;
+    const skillsAnchor = practice.querySelector<HTMLElement>("#skills")!;
+    const firstStop = career?.querySelector<HTMLElement>("#experience");
     const footer = root.querySelector<HTMLElement>(".mk-end")!;
     const arrival = footer.querySelector<HTMLElement>("#hire")!;
-    const fly = gallery && galleryCamera(gallery, skills);
-    const route = career && careerCamera(career, footer);
+    const fly = gallery && galleryCamera(gallery, practice);
+    const route = career && careerCamera(practice, career, footer);
     const stage = root.querySelector<HTMLElement>(".mk-stage")!;
     const viewport = gallery?.querySelector<HTMLElement>(".mk-window");
     const hillside = career?.querySelector<HTMLElement>(".mk-hillside");
@@ -528,6 +537,11 @@ export function useChoreography() {
         window.scrollBy({ top: box.top + shift, behavior: "instant" });
       }
       const sunrise = arrival.offsetTop;
+      const twilight = firstStop?.offsetTop ?? 0;
+      const overflow = Math.max(0, toolbox.offsetHeight - h);
+      const lift = reduced || !overflow
+        ? 0
+        : Math.min(overflow, Math.max(0, -skillsAnchor.getBoundingClientRect().top));
       const ribbon = bridge?.getBoundingClientRect();
       const boxes = scenes.map((s) => s.getBoundingClientRect());
       const lengths = scenes.map((s, i) =>
@@ -593,6 +607,7 @@ export function useChoreography() {
           route?.(
             followCareer(local * lengths[i], now, reset),
             lengths[i],
+            twilight,
             sunrise,
             reduced,
           );
@@ -600,9 +615,8 @@ export function useChoreography() {
         }
         if (kind === "footer") return;
         if (kind === "craft") {
-          set(scene, "--travel", reduced ? 0.5 : ramp(bottom, h, 0));
-          if (career)
-            set(career, "--nightfall", reduced ? 0 : ramp(bottom, h, 0.78 * h));
+          // Allow oversized toolkits to finish scrolling before sunset.
+          set(toolbox, "--lift", -lift, "px");
           return;
         }
         const travel = reduced ? 0.5 : unit((h - top) / (h + extent));

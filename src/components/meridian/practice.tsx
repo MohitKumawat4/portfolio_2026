@@ -120,36 +120,15 @@ function orderedSkills(skills: PortfolioSkill[]) {
   return Array.from(groups);
 }
 
-function KiteSky() {
+function JaipurView() {
   return (
     <div className="mk-evening" aria-hidden="true">
-      <div className="mk-pink-sky" />
-      <div className="mk-patangs">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <svg key={i} viewBox="0 0 100 115" fill="currentColor">
-            <path
-              d="M50 90 Q52 129 8 153 T-30 200"
-              stroke="#522232"
-              strokeWidth="0.7"
-              fill="none"
-              opacity=".6"
-            />
-            <path d="M50 0 Q71 25 99 44 L50 98 1 44 Q28 25 50 0 M50 94 60 111 50 108 40 111Z" />
-            <path d="M50 0 Q71 25 99 44 L50 98Z" fill="#461d39" opacity=".22" />
-            <path
-              d="M3 43 Q50 -2 97 43 Q50 10 3 43 M16 60 Q50 38 84 60 L74 71 Q50 54 26 71Z"
-              fill="#fff2d6"
-            />
-            <path
-              d="M50 0V98 M1 44Q50 -3 99 44"
-              fill="none"
-              stroke="#532035"
-              strokeWidth=".85"
-            />
-          </svg>
-        ))}
+      <div className="mk-panorama">
+        <div className="mk-sunset" />
+        <div className="mk-blue-sky" />
+        <div className="mk-lights" />
       </div>
-      <div className="mk-chhatris" />
+      <div className="mk-first-light" />
     </div>
   );
 }
@@ -162,7 +141,6 @@ function Skills({ skills }: Pick<PortfolioData, "skills">) {
       aria-labelledby="toolkit-title"
     >
       <span className="mk-arrival" id="skills" aria-hidden="true" />
-      <KiteSky />
       <div className="mk-toolbox">
         <header>
           <span className="mk-micro">03 &nbsp; / &nbsp; Skills</span>
@@ -225,7 +203,7 @@ export function Practice({
   ];
   const points = stops.map((_, i) => {
     const t = i / Math.max(1, stops.length - 1);
-    return { x: 8 + t * 84, y: 86 - t * 32 + Math.sin(t * 3 * Math.PI) * 3.8 };
+    return { x: 8 + t * 84, y: 62 - t * 17 + Math.sin(t * 3 * Math.PI) * 2.5 };
   });
   const segments = points.slice(1).map(({ x, y }, i) => {
     const prev = points[i];
@@ -233,30 +211,22 @@ export function Practice({
     return `M${prev.x} ${prev.y} C${mid} ${prev.y} ${mid} ${y} ${x} ${y}`;
   });
   return (
-    <>
+    <div className="mk-practice">
+      <JaipurView />
       <Skills skills={skills} />
       {stops.length > 0 && (
         <section
-          id="experience"
           data-scene="career"
           className="mk-career"
           style={{ "--count": stops.length } as CSSProperties}
         >
+          <span className="mk-arrival" id="experience" aria-hidden="true" />
           <div className="mk-stops" aria-hidden="true">
             {stops.map((s) => (
               <div key={s.id} id={"stop-" + s.id} />
             ))}
           </div>
           <div className="mk-hillside">
-            <div className="mk-sky" aria-hidden="true">
-              <div className="mk-cosmos" />
-              <div className="mk-stars" />
-              <div className="mk-stars mk-near-stars" />
-              <div className="mk-moon" />
-              <div className="mk-sky-mist" />
-              <div className="mk-first-light" />
-            </div>
-            <div className="mk-ramparts" aria-hidden="true" />
             <h2>Experience</h2>
             <div className="mk-milestones">
               {stops.map(({ id, when, name, role, text, icon: Icon }) => (
@@ -282,7 +252,7 @@ export function Practice({
                   <g key={stops[i].id}>
                     <path
                       d={d}
-                      stroke="#eae9ff77"
+                      stroke="#ffebc691"
                       strokeDasharray="3 5"
                       vectorEffect="non-scaling-stroke"
                     />
@@ -306,6 +276,6 @@ export function Practice({
           </div>
         </section>
       )}
-    </>
+    </div>
   );
 }
