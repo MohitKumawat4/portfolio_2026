@@ -71,6 +71,15 @@ export function landingData(data: PortfolioData) {
   const oldRole = "Software Developer Intern";
   return {
     ...data,
+    skills: data.skills.filter(
+      (skill) =>
+        !["aws", "amazonwebservices", "firebase", "googlefirebase"].includes(
+          key(skill.name),
+        ),
+    ),
+    education: data.education.filter(
+      (e) => !/^sri balaji college\b/i.test(e.institution.trim()),
+    ),
     profile: {
       ...profile,
       title: [
@@ -85,25 +94,29 @@ export function landingData(data: PortfolioData) {
           : profile.resume_url,
     },
     projects: [...additions, ...projects.filter((p) => p.is_visible)],
-    experiences: experiences.map((job) => {
-      if (job.company === "LawDocs.in" && job.role === oldRole)
-        return {
-          ...job,
-          company: "LawDocs Comply",
-          role: "Software Development Engineer",
-          duration: "Aug 2026",
-          description:
-            "I built compliance dashboards, AI-assisted policy drafting and secure bulk document processing for legal teams.",
-        };
-      if (job.company.startsWith("Sunrays") && job.role === oldRole)
-        return {
-          ...job,
-          company: "Sunrays Image Pvt. Ltd.",
-          role: "Software Developer Engineer",
-          description:
-            "I built responsive web features with React, Next.js and Tailwind CSS.",
-        };
-      return job;
-    }),
+    experiences: experiences
+      .filter(
+        (job) => !/^learn\s*(?:&|and)\s*build\b/i.test(job.company.trim()),
+      )
+      .map((job) => {
+        if (job.company === "LawDocs.in" && job.role === oldRole)
+          return {
+            ...job,
+            company: "LawDocs Comply",
+            role: "Software Development Engineer",
+            duration: "Aug 2026",
+            description:
+              "I built compliance dashboards, AI-assisted policy drafting and secure bulk document processing for legal teams.",
+          };
+        if (job.company.startsWith("Sunrays") && job.role === oldRole)
+          return {
+            ...job,
+            company: "Sunrays Image Pvt. Ltd.",
+            role: "Software Developer Engineer",
+            description:
+              "I built responsive web features with React, Next.js and Tailwind CSS.",
+          };
+        return job;
+      }),
   };
 }

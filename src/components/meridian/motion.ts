@@ -41,96 +41,83 @@ function follow(request: () => void) {
   };
 }
 
-function galleryCamera(gallery: HTMLElement) {
-  const views = Array.from(gallery.querySelectorAll<HTMLElement>(".mk-view"));
-  const cases = Array.from(gallery.querySelectorAll<HTMLElement>(".mk-case"));
+// In units of one pair's reading distance. The first pair is centred at
+// 1.15 strides and the last at count + .15, leaving room for both gates.
+function galleryCamera(gallery: HTMLElement, skills: HTMLElement) {
+  const pairs = Array.from(gallery.querySelectorAll<HTMLElement>(".mk-pair"));
   const title = gallery.querySelector<HTMLElement>(".mk-gate-title")!;
   const ring = gallery.querySelector<HTMLElement>(".mk-portal")!;
   const courtyard = gallery.querySelector<HTMLElement>(".mk-courtyard")!;
-  const frames = cases.map((card) =>
-    card.querySelector<HTMLElement>(".mk-frame")!,
-  );
-  let previous = 0;
-  let cover = 1,
-    lastWidth = 0,
-    lastHeight = 0;
+  const city = gallery.querySelector<HTMLElement>(".mk-city")!;
+  const evening = skills.querySelector<HTMLElement>(".mk-evening")!;
+  const rows = Array.from(skills.querySelectorAll<HTMLElement>(".mk-group"));
   return (progress: number, w: number, h: number, staticMode: boolean) => {
-    const position = progress * views.length;
-    const current = Math.min(views.length - 1, Math.floor(position));
-    const t = position - current;
-    const first = current === 0;
-    // All previews share a layout size. Read the mounted one before changing
-    // visibility, so the exit covers the screen with minimal overscaling.
-    if (w !== lastWidth || h !== lastHeight) {
-      const width = frames[previous].offsetWidth || w;
-      cover = Math.max(w, h * 1.6) / width;
-      lastWidth = w;
-      lastHeight = h;
-    }
-    previous = current;
-    const depart = ramp(position, 0, 0.24);
+    const count = pairs.length;
+    const t = progress * (count + 2);
+    const depart = ramp(t, 0, 0.38);
+    const entry = ramp(t, 0, 0.78);
+    const exit = ramp(t, count + 0.53, count + 1.29);
     const diameter = 0.81 * Math.min(w, h);
     const far = Math.hypot(w, h) + 12;
-    // Begin at a pinpoint. Ease the diameter at both ends, then let the
-    // preview approach while the last edge of the rim clears the corners.
-    const approach = ramp(t, 0, 0.42);
-    const size = first
-      ? diameter + (far - diameter) * approach
-      : 2 + (far - 2) * approach ** 1.5;
-    const arrival = ramp(t, 0.355, 0.55);
-    const leave = ramp(t, 0.71, 0.985);
-    const reveal = arrival * (1 - ramp(t, 0.91, 1));
-    // Equal changes in log scale feel like equal camera speeds.
-    const flight = (cover * 1.46) ** leave;
+    const leaving = t >= count + 0.53;
+    const approach = leaving ? exit : entry;
+    const size = leaving
+      ? 2 + (far - 2) * exit ** 1.4
+      : diameter + (far - diameter) * entry;
     set(title, "--depart", staticMode ? 0 : depart);
-    const hideTitle = !staticMode && depart > 0.8;
-    if (title.inert !== hideTitle) title.inert = hideTitle;
-    const through = t >= 0.42;
-    if (first) set(courtyard, "--drift", approach);
-    const hideCourt = !first || through;
-    if (courtyard.hidden !== hideCourt) courtyard.hidden = hideCourt;
-    // The following point of light emerges through the dissolving preview.
-    // Keep the decorative rotation running through the handoff.
-    const seed = current < views.length - 1 ? ramp(t, 0.91, 1) : 0;
-    ring.classList.toggle("is-through", through);
-    if (through) {
-      set(ring, "--spark", seed);
-    } else {
-      set(ring, "--diameter", diameter, "px");
-      set(ring, "--zoom", size / diameter);
-      set(ring, "--approach", approach);
-      set(ring, "--spark", first ? 0 : 1 - ramp(size, 3, 40));
-      set(ring, "--flare", ramp(t, 0, 0.24) * (1 - ramp(t, 0.3, 0.42)));
-    }
-    views.forEach((view, i) => {
-      const active = i === current;
-      const behind = i === current - 1 && !through;
-      const visible = active || behind;
-      if (view.hidden === visible) view.hidden = !visible;
-      if (visible && !staticMode) {
-        set(view, "--aperture", (active ? size : far) / 2, "px");
-        set(view, "--push", active ? ramp(t, 0, 0.56) + 0.32 * leave : 1.32);
-        set(view, "--shade", active ? ramp(t, 0.31, 0.54) : 1);
-      }
-      const card = cases[i];
-      const show = staticMode || active;
-      if (card.hidden === show) card.hidden = !show;
-      const inert = !staticMode && (!active || reveal < 0.65 || leave > 0.06);
-      if (card.inert !== inert) card.inert = inert;
-      if (!show) return;
-      set(card, "--in", staticMode ? 1 : arrival);
-      set(card, "--alpha", staticMode ? 1 : reveal);
-      set(
-        card,
-        "--copy",
-        staticMode ? 1 : ramp(t, 0.39, 0.55) * (1 - ramp(t, 0.71, 0.83)),
-      );
-      set(card, "--flight", staticMode ? 1 : flight);
+    const pastTitle = !staticMode && depart > 0.8;
+    if (title.inert !== pastTitle) title.inert = pastTitle;
+    set(courtyard, "--drift", entry);
+    if (courtyard.hidden !== entry >= 1) courtyard.hidden = entry >= 1;
+    ring.classList.toggle("is-through", approach >= 1);
+    set(ring, "--diameter", diameter, "px");
+    set(ring, "--zoom", size / diameter);
+    set(ring, "--approach", approach);
+    set(
+      ring,
+      "--spark",
+      ramp(t, count + 0.46, count + 0.54) *
+        (leaving ? 1 - ramp(size, 3, 40) : 1),
+    );
+    set(ring, "--flare", Math.sin(approach * Math.PI));
+    set(city, "--aperture", entry === 1 ? far / 2 : size / 2, "px");
+    set(city, "--push", entry);
+    set(city, "--dusk", ramp(t, 0.38, count + 0.85));
+    set(city, "--shade", ramp(t, 0.42, 0.96));
+    // Open the rim directly onto the sticky Skills landscape. Its sky and
+    // rooftops stay mounted at exactly the same coordinates after the zoom.
+    evening.classList.toggle("is-open", staticMode || exit === 1);
+    const radius = leaving ? size / 2 : 0;
+    set(evening, "--aperture", radius, "px");
+    set(evening, "--crossing", staticMode ? 1 : exit);
+    const reveal = staticMode ? 1 : unit((t - count - 1.33) / 0.59);
+    const pointerEvents = reveal === 0 ? "none" : "";
+    if (skills.style.pointerEvents !== pointerEvents)
+      skills.style.pointerEvents = pointerEvents;
+    set(skills, "--heading", ramp(reveal, 0, 0.55));
+    rows.forEach((row, i) => {
+      const start = 0.08 + (i / Math.max(1, rows.length - 1)) * 0.41;
+      set(row, "--enter", ramp(reveal, start, start + 0.51));
+    });
+    pairs.forEach((pair, i) => {
+      const delta = t - (i + 1.15);
+      const distance = Math.abs(delta);
+      const visible = staticMode || distance < 0.64;
+      if (pair.hidden === visible) pair.hidden = !visible;
+      if (!visible) return;
+      const slide = staticMode ? 0 : ramp(distance, 0.21, 0.59);
+      const alpha = staticMode ? 1 : 1 - ramp(distance, 0.32, 0.55);
+      const inactive = alpha < 0.65;
+      if (pair.inert !== inactive) pair.inert = inactive;
+      set(pair, "--slide", slide);
+      set(pair, "--tilt", Math.sign(delta) * slide);
+      set(pair, "--alpha", alpha);
+      set(pair, "--label", staticMode ? 1 : 1 - ramp(distance, 0.26, 0.49));
     });
   };
 }
 
-function careerCamera(section: HTMLElement) {
+function careerCamera(section: HTMLElement, footer: HTMLElement) {
   const jobs = Array.from(section.querySelectorAll<HTMLElement>(".mk-job"));
   const nodes = Array.from(
     section.querySelectorAll<HTMLAnchorElement>(".mk-route a"),
@@ -140,14 +127,41 @@ function careerCamera(section: HTMLElement) {
   );
   const lengths = traces.map((path) => path.getTotalLength());
   const beacon = section.querySelector<HTMLElement>(".mk-beacon")!;
-  return (progress: number, staticMode: boolean) => {
-    const t = staticMode ? 0.42 : progress;
-    const position =
-      unit((t * jobs.length - 0.5) / Math.max(1, jobs.length - 1)) *
-      (jobs.length - 1);
+  // The last part of the pin belongs to sunrise. Drive the sky, landmark,
+  // and lettering with the same filtered distance as the checkpoint light.
+  return (
+    distance: number,
+    length: number,
+    sunrise: number,
+    staticMode: boolean,
+  ) => {
+    const routeLength = Math.max(1, length - sunrise);
+    const steps = (distance / routeLength) * (jobs.length + 0.1);
+    const position = Math.min(jobs.length - 1, Math.max(0, steps - 0.5));
+    const dawn = staticMode
+      ? 1
+      : unit((distance - routeLength) / Math.max(1, sunrise));
+    const t = staticMode
+      ? 0.42
+      : unit(distance / (routeLength + sunrise * 0.4));
     set(section, "--night", t);
     set(section, "--arc", Math.sin(t * Math.PI));
-    set(section, "--morning", ramp(t, 0.73, 1));
+    set(section, "--morning", staticMode ? 0 : ramp(dawn, 0, 0.49));
+    // Keep the two skylines separated by the rose mist.
+    set(section, "--fort", staticMode ? 1 : 1 - ramp(dawn, 0.16, 0.42));
+    set(footer, "--palace", ramp(dawn, 0.42, 0.54));
+    const story = staticMode ? 1 : 1 - ramp(dawn, 0.01, 0.27);
+    set(section, "--story", story);
+    section.classList.toggle("is-dawn", story === 0);
+    set(footer, "--blend", ramp(dawn, 0.29, 0.64));
+    set(footer, "--dawn", ramp(dawn, 0.38, 0.91));
+    // Start wide once the fort has cleared. Settle the camera before the copy.
+    set(footer, "--push", ramp(dawn, 0.5, 0.9));
+    set(footer, "--hello", ramp(dawn, 0.6, 0.92));
+    set(footer, "--reach", ramp(dawn, 0.68, 0.97));
+    const pointerEvents = dawn < 0.78 ? "none" : "";
+    if (footer.style.pointerEvents !== pointerEvents)
+      footer.style.pointerEvents = pointerEvents;
     // Normalize each hill separately so each milestone is reached at its
     // scroll anchor, regardless of the arc length or the screen aspect ratio.
     const segment = Math.min(Math.floor(position), traces.length - 1);
@@ -159,17 +173,14 @@ function careerCamera(section: HTMLElement) {
         set(beacon, "--x", point.x, "%");
         set(beacon, "--y", point.y, "%");
       }
-      path.style.strokeDashoffset = String(1 - fraction);
+      set(path, "stroke-dashoffset", 1 - fraction);
     });
     jobs.forEach((job, i) => {
       const distance = position - i;
       const selected = Math.round(position) === i;
       set(nodes[i], "--lit", 1 - ramp(Math.abs(distance), 0.15, 0.55));
-      const opacity = staticMode
-        ? 1
-        : selected
-          ? 1 - 0.35 * ramp(Math.abs(distance), 0.26, 0.5)
-          : 0;
+      // Let the text disappear just as the beacon changes checkpoints.
+      const opacity = staticMode ? 1 : 1 - ramp(Math.abs(distance), 0.32, 0.5);
       set(job, "--visibility", opacity);
       set(
         job,
@@ -197,8 +208,11 @@ export function useChoreography() {
     const progressBar = root.querySelector<HTMLElement>(".mk-progress")!;
     const gallery = root.querySelector<HTMLElement>(".mk-projects");
     const career = root.querySelector<HTMLElement>(".mk-career");
-    const fly = gallery && galleryCamera(gallery);
-    const route = career && careerCamera(career);
+    const skills = root.querySelector<HTMLElement>(".mk-skills")!;
+    const footer = root.querySelector<HTMLElement>(".mk-end")!;
+    const arrival = footer.querySelector<HTMLElement>("#hire")!;
+    const fly = gallery && galleryCamera(gallery, skills);
+    const route = career && careerCamera(career, footer);
     const stage = root.querySelector<HTMLElement>(".mk-stage")!;
     const viewport = gallery?.querySelector<HTMLElement>(".mk-window");
     const hillside = career?.querySelector<HTMLElement>(".mk-hillside");
@@ -210,6 +224,7 @@ export function useChoreography() {
     let width = innerWidth,
       height = innerHeight,
       frame = 0;
+    const settled = new Map<HTMLElement, boolean>();
     let wasReduced: boolean | undefined;
 
     function draw(now: number) {
@@ -242,6 +257,7 @@ export function useChoreography() {
           : fraction * box.height - h / 2;
         window.scrollBy({ top: box.top + shift, behavior: "instant" });
       }
+      const sunrise = arrival.offsetTop;
       const ribbon = bridge?.getBoundingClientRect();
       const boxes = scenes.map((s) => s.getBoundingClientRect());
       const lengths = scenes.map((s, i) =>
@@ -257,7 +273,13 @@ export function useChoreography() {
         const { top, height: extent, bottom } = boxes[i];
         const kind = scene.dataset.scene;
         const onScreen = bottom > 0 && top < h;
-        if (kind === "intro" || kind === "gallery" || kind === "craft")
+        if (
+          kind === "intro" ||
+          kind === "gallery" ||
+          kind === "craft" ||
+          kind === "career" ||
+          kind === "footer"
+        )
           scene.classList.toggle("is-playing", onScreen && !reduced);
         if (kind === "about" && bridge && ribbon) {
           const amount = unit(
@@ -272,12 +294,15 @@ export function useChoreography() {
         }
         const nearby = bottom >= -h * 0.25 && top <= 1.25 * h;
         const reset = modeChange || resizing || reduced || !onScreen;
-        if (!nearby && !modeChange) {
-          if (kind === "gallery")
-            followGallery(top < 0 ? lengths[i] : 0, now, true);
-          if (kind === "career")
-            followCareer(top < 0 ? lengths[i] : 0, now, true);
-          return;
+        // A jump to a hash can skip a pin entirely. Draw the endpoint once
+        // so the incoming landscape has the correct state in both directions.
+        if (!nearby && !modeChange && !resizing) {
+          if (kind !== "gallery" && kind !== "career") return;
+          const end = top < 0;
+          if (settled.get(scene) === end) return;
+          settled.set(scene, end);
+        } else {
+          settled.delete(scene);
         }
         const local = unit(-top / lengths[i]);
         const pinned =
@@ -296,9 +321,18 @@ export function useChoreography() {
         }
         if (kind === "career") {
           route?.(
-            followCareer(local * lengths[i], now, reset) / lengths[i],
+            followCareer(local * lengths[i], now, reset),
+            lengths[i],
+            sunrise,
             reduced,
           );
+          return;
+        }
+        if (kind === "footer") return;
+        if (kind === "craft") {
+          set(scene, "--travel", reduced ? 0.5 : ramp(bottom, h, 0));
+          if (career)
+            set(career, "--nightfall", reduced ? 0 : ramp(bottom, h, 0.78 * h));
           return;
         }
         const travel = reduced ? 0.5 : unit((h - top) / (h + extent));

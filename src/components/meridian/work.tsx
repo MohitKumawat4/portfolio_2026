@@ -1,69 +1,70 @@
 import { useRef, type CSSProperties } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, Plus, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Plus,
+  X,
+} from "lucide-react";
 import type { PortfolioData, PortfolioProject } from "@/lib/portfolio-data";
-import { Passage, SandstoneRing } from "./scenery";
+import { Birds, SandstoneRing } from "./scenery";
 
 const number = (i: number) => String(i).padStart(2, "0");
 
-function Project({
-  project: p,
-  index,
-  count,
-}: {
-  project: PortfolioProject;
-  index: number;
-  count: number;
-}) {
+// Keep existing project links stable even when two entries share a stop.
+// Let uncurated CMS entries keep their published order.
+function pairProjects(projects: PortfolioProject[]) {
+  const remaining = new Set(projects);
+  const groups: { title: string; items: PortfolioProject[] }[] = [];
+  for (const [title, left, right] of [
+    ["Client work", "Aravali Roots", "Registration360"],
+    ["Front-end", "OM Advertising", "3D Portfolio"],
+    ["Backend systems", "Ultima", "Strike"],
+  ]) {
+    const items = projects.filter((p) => [left, right].includes(p.title));
+    if (items.length !== 2) continue;
+    groups.push({ title, items });
+    items.forEach((p) => remaining.delete(p));
+  }
+  const rest = Array.from(remaining);
+  for (let i = 0; i < rest.length; i += 2) {
+    const items = rest.slice(i, i + 2);
+    groups.push({
+      title:
+        items[0].type && items.every((p) => p.type === items[0].type)
+          ? items[0].type
+          : "More work",
+      items,
+    });
+  }
+  return groups;
+}
+
+function Project({ project: p }: { project: PortfolioProject }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const brand = p.image_url === "/meridian/registration.svg";
   const notes = [p.problem, p.architecture, p.outcome].filter(Boolean);
-  const title = `work-${index + 1}`;
   return (
-    <article className="mk-case" aria-labelledby={title}>
-      <div className="mk-heading">
-        <span className="mk-micro">
-          {number(index + 1)} / {number(count)} &nbsp; · &nbsp; {p.type}
-        </span>
-        <h3 id={title}>{p.title}</h3>
-      </div>
-      <div className="mk-frame">
-        <div className={"mk-cover" + (brand ? " mk-registration" : "")}>
+    <article className="mk-case">
+      <button
+        className="mk-postcard"
+        aria-haspopup="dialog"
+        aria-label={p.title + " project details"}
+        onClick={() => dialog.current?.showModal()}
+      >
+        <span className={"mk-cover" + (brand ? " mk-registration" : "")}>
           {p.image_url && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={p.image_url}
-              loading="lazy"
-              alt={brand ? "" : p.title + " preview"}
-            />
+            <img src={p.image_url} loading="lazy" alt="" />
           )}
           {(brand || !p.image_url) && <strong>{p.title}</strong>}
-        </div>
-        <a
-          className="mk-prev"
-          href={index ? `#project-${index}` : "#work"}
-          aria-label={index ? "Previous project" : "Selected work"}
-        >
-          <ArrowLeft />
-        </a>
-        <a
-          className="mk-next"
-          href={index === count - 1 ? "#skills" : `#project-${index + 2}`}
-          aria-label={
-            index === count - 1 ? "Continue to skills" : "Next project"
-          }
-        >
-          {index === count - 1 ? <ArrowDown /> : <ArrowRight />}
-        </a>
-      </div>
-      <div className="mk-caption">
-        <p>{p.description}</p>
-        <button
-          aria-haspopup="dialog"
-          onClick={() => dialog.current?.showModal()}
-        >
-          Project details <Plus size={16} />
-        </button>
-      </div>
+        </span>
+        <span className="mk-caption">
+          <span>{p.title}</span>
+          <Plus size={18} />
+        </span>
+      </button>
       <dialog
         ref={dialog}
         aria-label={p.title + " details"}
@@ -90,6 +91,16 @@ function Project({
               <span key={tag}>{tag}</span>
             ))}
           </div>
+          {p.live_url && !p.live_url.startsWith("#") && (
+            <a
+              className="mk-visit"
+              href={p.live_url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Visit project <ArrowUpRight size={16} />
+            </a>
+          )}
         </div>
       </dialog>
     </article>
@@ -97,28 +108,41 @@ function Project({
 }
 
 export function Work({ projects }: Pick<PortfolioData, "projects">) {
-  const count = projects.length;
+  const groups = pairProjects(projects);
+  const target = (i: number) =>
+    i < 0
+      ? "#work"
+      : i >= groups.length
+        ? "#skills"
+        : "#project-" + (projects.indexOf(groups[i].items[0]) + 1);
   return (
     <section
       className="mk-projects"
       data-scene="gallery"
       id="work"
       aria-labelledby="work-title"
-      style={{ "--count": count } as CSSProperties}
+      style={{ "--count": groups.length } as CSSProperties}
     >
       <div id="projects" />
-      {/* Scroll targets sit on the track, outside the pinned camera. */}
       <div className="mk-stops" aria-hidden="true">
-        {projects.map((p, i) => (
-          <div key={p.id} id={`project-${i + 1}`} />
+        {groups.map(({ items }) => (
+          <div key={items[0].id}>
+            {items.map((p) => (
+              <span key={p.id} id={"project-" + (projects.indexOf(p) + 1)} />
+            ))}
+          </div>
         ))}
       </div>
       <div className="mk-window">
         <div className="mk-views" aria-hidden="true">
           <div className="mk-courtyard" />
-          {projects.map((p, i) => (
-            <Passage key={p.id} index={i} count={count} />
-          ))}
+          <div className="mk-city">
+            <div className="mk-rooftops" />
+            <Birds />
+            <div className="mk-rose-mist" />
+            <div className="mk-hawa" />
+            <div className="mk-blue-hour" />
+          </div>
           <SandstoneRing />
         </div>
         <div className="mk-gate-title">
@@ -126,12 +150,40 @@ export function Work({ projects }: Pick<PortfolioData, "projects">) {
           <h2 id="work-title">
             Selected <i>work</i>
           </h2>
-          <a href="#project-1" aria-label="Continue to projects">
+          <a href={target(0)} aria-label="Continue to projects">
             <ArrowDown size={22} />
           </a>
         </div>
-        {projects.map((p, i) => (
-          <Project key={p.id} project={p} index={i} count={count} />
+        {groups.map(({ title, items }, i) => (
+          <section className="mk-pair" key={items[0].id} aria-label={title}>
+            <div className="mk-pair-title">
+              <span className="mk-micro">
+                {number(i + 1)} &nbsp; / &nbsp; {number(groups.length)}
+              </span>
+              <h3>{title}</h3>
+            </div>
+            <div className="mk-cards">
+              {items.map((p) => (
+                <Project key={p.id} project={p} />
+              ))}
+            </div>
+            <nav aria-label={title + " navigation"}>
+              <a
+                href={target(i - 1)}
+                aria-label={i ? "Previous pair" : "Selected work"}
+              >
+                <ArrowLeft size={20} />
+              </a>
+              <a
+                href={target(i + 1)}
+                aria-label={
+                  i === groups.length - 1 ? "Continue to skills" : "Next pair"
+                }
+              >
+                <ArrowRight size={20} />
+              </a>
+            </nav>
+          </section>
         ))}
       </div>
     </section>

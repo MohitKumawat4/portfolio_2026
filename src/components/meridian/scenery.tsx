@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-
 // Trace the Jaipur skyline in 1800 x 1013 source coordinates. Sharing the
 // silhouette keeps the dawn and evening fort aligned at every zoom level.
 export function SkylineMask() {
@@ -42,40 +40,6 @@ export function SkylineMask() {
         </clipPath>
       </defs>
     </svg>
-  );
-}
-
-// Each landscape is already behind its ring before the camera reaches it.
-// Index is used for geography, fraction for time of day (including CMS work).
-export function Passage({ index, count }: { index: number; count: number }) {
-  const dusk = index / Math.max(1, count - 1);
-  const style = {
-    "--dusk": dusk,
-    "--direction": index % 2 ? -1 : 1,
-    "--horizon": [0, -6, 4, -3, 2][index % 5] + "%",
-  } as CSSProperties;
-  return (
-    <div className="mk-view" style={style}>
-      <div className="mk-landscape">
-        <div className="mk-sunset">
-          <div className="mk-disc" />
-          <div className="mk-range" />
-          <div className="mk-rocks" />
-        </div>
-        {index % 3 === 1 && index !== count - 1 && (
-          <div className="mk-pass-fort" />
-        )}
-        <div className="mk-blue-hour" />
-        <div className="mk-first-stars" />
-        <div className="mk-valley-mist" />
-        {count > 1 && index === count - 1 && (
-          <div className="mk-lake">
-            <div className="mk-shore" />
-          </div>
-        )}
-      </div>
-      <div className="mk-exposure" />
-    </div>
   );
 }
 

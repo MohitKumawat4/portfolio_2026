@@ -37,7 +37,7 @@ function Header() {
         ))}
       </nav>
       <a href="#hire" className="mk-talk" onClick={() => setOpen(false)}>
-        Let’s talk <ArrowUpRight size={17} />
+        Say hello <ArrowUpRight size={17} />
       </a>
       <button
         className="mk-menu"

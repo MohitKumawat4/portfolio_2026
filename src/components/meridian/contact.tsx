@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { Birds } from "./scenery";
+import { useRef, useState } from "react";
 import {
   ArrowUpRight,
   Copy,
   Check,
   Coffee,
+  Sunrise,
+  X,
   ArrowDownToLine,
 } from "lucide-react";
 import Script from "next/script";
@@ -13,7 +16,7 @@ import type { PortfolioData } from "@/lib/portfolio-data";
 import * as analytics from "@/lib/analytics";
 
 function Support() {
-  const amounts = [100, 500, 1000, 10000];
+  const amounts = [100, 250, 500, 1000];
   const [selected, setSelected] = useState<number | null>(null);
   const [custom, setCustom] = useState("");
   const [status, setStatus] = useState<
@@ -22,7 +25,7 @@ function Support() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Compute active amount (selected preset or custom entry)
-  const getAmount = () => selected || parseInt(custom) || 0;
+  const getAmount = () => selected ?? Number(custom);
 
   // Real-time check if user typed a value below 10
   const customNum = custom.trim() !== "" ? Number(custom) : null;
@@ -110,7 +113,7 @@ function Support() {
     <div className="mk-support">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" />
       {status === "success" ? (
-        <p>Thank you for your support!</p>
+        <p role="status">Thanks for the coffee!</p>
       ) : (
         <>
           <div className="mk-amounts">
@@ -191,56 +194,141 @@ function CopyLink({ text, label }: { text: string; label: string }) {
   );
 }
 
-export function Contact({ profile, projects, socials }: PortfolioData) {
-  const [support, setSupport] = useState(false);
+function LakeMorning() {
+  return (
+    <div className="mk-morning" aria-hidden="true">
+      <div className="mk-sunrise" />
+      <div className="mk-solar-disc" />
+      <Birds />
+      <div className="mk-lake-view">
+        <div className="mk-aravalli" />
+        <div className="mk-morning-mist" />
+        <div className="mk-water" />
+        <div className="mk-palace">
+          <div className="mk-reflection" />
+        </div>
+        <div className="mk-glimmer" />
+      </div>
+    </div>
+  );
+}
+
+export function Contact({ profile, socials }: PortfolioData) {
   const [message, setMessage] = useState("");
   const [name, setName] = useState("");
   const wa = profile.whatsapp_number.replace(/\D/g, "");
   const text = name.trim()
     ? "Hi Mohit! I’m " + name.trim() + ".\n\n" + message.trim()
     : message.trim();
-  const destinations = projects.filter(
-    (p) => p.live_url && !p.live_url.startsWith("#"),
-  );
+  const composer = useRef<HTMLDialogElement>(null);
   return (
-    <footer id="hire" data-scene="footer" className="mk-end">
-      <div className="mk-night" aria-hidden="true" />
-      <div className="mk-orbit" aria-hidden="true">
-        <div />
-        <span />
-      </div>
-      <section id="contact">
-        <span className="mk-micro mk-label">05 &nbsp; / &nbsp; Contact</span>
-        <h2>
-          Let’s <i>talk.</i>
-        </h2>
-        <a className="mk-email" href={"mailto:" + profile.email}>
-          {profile.email} <ArrowUpRight />
-        </a>
-        <div className="mk-options">
-          <CopyLink label="Copy email" text={profile.email} />
-          <a
-            href={profile.resume_url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Résumé <ArrowDownToLine size={16} />
-          </a>
-          {profile.booking_url && (
-            <a
-              href={profile.booking_url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Book a call <ArrowUpRight size={15} />
+    <footer data-scene="footer" className="mk-end">
+      <span className="mk-arrival" id="hire" aria-hidden="true" />
+      <span className="mk-arrival" id="contact" aria-hidden="true" />
+      <div className="mk-goodbye">
+        <section className="mk-postmark">
+          <LakeMorning />
+          <div className="mk-from">
+            <span className="mk-micro">05 &nbsp; / &nbsp; Contact</span>
+            <span>
+              <Sunrise size={23} strokeWidth={1.45} /> Jaipur, India
+            </span>
+          </div>
+          <h2>
+            Say <i>hello.</i>
+          </h2>
+          <div className="mk-reach">
+            <a className="mk-email" href={"mailto:" + profile.email}>
+              {profile.email} <ArrowUpRight />
             </a>
-          )}
+            <div className="mk-socials">
+              {socials
+                .filter(
+                  (s) =>
+                    s.platform !== "email" &&
+                    !(s.platform === "whatsapp" && wa),
+                )
+                .map((s) =>
+                  s.action === "copy" ? (
+                    <CopyLink key={s.id} text={s.href} label={s.name} />
+                  ) : (
+                    <a
+                      key={s.id}
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {s.name}
+                      <ArrowUpRight size={14} />
+                    </a>
+                  ),
+                )}
+              {wa && (
+                <button
+                  aria-haspopup="dialog"
+                  onClick={() => composer.current?.showModal()}
+                >
+                  WhatsApp <ArrowUpRight size={14} />
+                </button>
+              )}
+            </div>
+            <div className="mk-options">
+              <CopyLink label="Copy email" text={profile.email} />
+              <a
+                href={profile.resume_url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Résumé <ArrowDownToLine size={15} />
+              </a>
+              {profile.booking_url && (
+                <a
+                  href={profile.booking_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Book a call <ArrowUpRight size={15} />
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
+        <section className="mk-coffee" id="support">
+          <div>
+            <Coffee size={32} strokeWidth={1.4} />
+            <h2>
+              Buy me a <i>coffee.</i>
+            </h2>
+            <p>
+              Enjoyed the trip through Jaipur? You can treat me to a coffee
+              while I build my next project.
+            </p>
+          </div>
+          <Support />
+        </section>
+        <div className="mk-colophon">
+          <span>
+            © {new Date().getFullYear()} {profile.name}
+          </span>
+          <a href="#home">Back to start ↑</a>
         </div>
-      </section>
-      <div className="mk-channels">
-        {wa && (
-          <details>
-            <summary>Message me on WhatsApp</summary>
+      </div>
+      {wa && (
+        <dialog
+          className="mk-composer"
+          ref={composer}
+          aria-label="Message me on WhatsApp"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) composer.current?.close();
+          }}
+        >
+          <div>
+            <form method="dialog">
+              <button aria-label="Close">
+                <X size={20} />
+              </button>
+            </form>
+            <h3>Say hello on WhatsApp</h3>
             <input
               aria-label="Your name"
               placeholder="Your name (optional)"
@@ -248,8 +336,8 @@ export function Contact({ profile, projects, socials }: PortfolioData) {
               onChange={(e) => setName(e.target.value)}
             />
             <textarea
-              aria-label="Project idea"
-              placeholder="Tell me about your project"
+              aria-label="Message"
+              placeholder="What’s on your mind?"
               rows={3}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -265,60 +353,9 @@ export function Contact({ profile, projects, socials }: PortfolioData) {
             >
               Open WhatsApp <ArrowUpRight size={16} />
             </a>
-          </details>
-        )}
-        {destinations.length > 0 && (
-          <details>
-            <summary>Visit the projects</summary>
-            <div className="mk-visit">
-              {destinations.map((p) => (
-                <a
-                  key={p.id}
-                  href={p.live_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {p.title} <ArrowUpRight size={15} />
-                </a>
-              ))}
-            </div>
-          </details>
-        )}
-        <details
-          id="support"
-          onToggle={(e) => setSupport(e.currentTarget.open)}
-        >
-          <summary>
-            Buy me a coffee <Coffee size={16} />
-          </summary>
-          {support && <Support />}
-        </details>
-      </div>
-      <div className="mk-colophon">
-        <span>
-          © {new Date().getFullYear()} {profile.name}
-        </span>
-        <div>
-          {socials
-            .filter((s) => s.platform !== "email")
-            .map((s) =>
-              s.action === "copy" ? (
-                <CopyLink key={s.id} text={s.href} label={s.name} />
-              ) : (
-                <a
-                  key={s.id}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {s.name}
-                  <ArrowUpRight size={13} />
-                </a>
-              ),
-            )}
-        </div>
-        <a href="#home">Back to start ↑</a>
-      </div>
+          </div>
+        </dialog>
+      )}
     </footer>
   );
 }
