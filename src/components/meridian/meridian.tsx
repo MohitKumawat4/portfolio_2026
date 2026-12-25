@@ -8,6 +8,7 @@ import { build_whatsapp_url } from "./content";
 import { Birds, SkylineMask } from "./scenery";
 import { Work } from "./work";
 import { Practice } from "./practice";
+import { SunriseLoader } from "./sunrise-loader";
 import { Portrait } from "./portrait";
 import { Contact } from "./contact";
 import { useChoreography } from "./motion";
@@ -66,6 +67,18 @@ function Header({ profile }: { profile: PortfolioProfile }) {
   );
 }
 
+// Draw the 120 radial marks as one path so they rotate as a single shape.
+const dialTicks = Array.from({ length: 120 }, (_, i) => {
+  const angle = (i * Math.PI) / 60;
+  const point = (r: number) =>
+    (300 + r * Math.sin(angle)).toFixed(2) +
+    " " +
+    (300 - r * Math.cos(angle)).toFixed(2);
+  const outer = i % 10 === 0 ? 286 : 277;
+  const inner = i % 10 === 0 ? 260 : i % 5 === 0 ? 266 : 273;
+  return "M" + point(outer) + "L" + point(inner);
+}).join("");
+
 function Dial() {
   return (
     <svg
@@ -78,19 +91,7 @@ function Dial() {
     >
       <circle cx="300" cy="300" r="277" />
       <circle cx="300" cy="300" r="257" opacity=".5" />
-      {Array.from({ length: 120 }, (_, i) => (
-        <path
-          key={i}
-          d={
-            i % 10 === 0
-              ? "M300 14v26"
-              : i % 5 === 0
-                ? "M300 23v11"
-                : "M300 23v4"
-          }
-          transform={`rotate(${i * 3} 300 300)`}
-        />
-      ))}
+      <path d={dialTicks} />
       <path d="M300 0V600M0 300H600" strokeDasharray="2 5" opacity=".6" />
       <circle cx="300" cy="23" r="4" fill="currentColor" />
       <path
@@ -232,13 +233,16 @@ function Introduction({ profile }: { profile: PortfolioProfile }) {
 export function Meridian({ data }: { data: PortfolioData }) {
   useChoreography();
   return (
-    <main className="meridian">
-      <SkylineMask />
-      <div className="mk-progress" aria-hidden="true" />
-      <Introduction profile={data.profile} />
-      {data.projects.length > 0 && <Work projects={data.projects} />}
-      <Practice {...data} />
-      <Contact {...data} />
-    </main>
+    <>
+      <SunriseLoader />
+      <main className="meridian">
+        <SkylineMask />
+        <div className="mk-progress" aria-hidden="true" />
+        <Introduction profile={data.profile} />
+        {data.projects.length > 0 && <Work projects={data.projects} />}
+        <Practice {...data} />
+        <Contact {...data} />
+      </main>
+    </>
   );
 }

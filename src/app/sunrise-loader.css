@@ -1,0 +1,100 @@
+.mk-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #fcd4b9 url(/meridian/sunrise-loader.webp) center / 100% 100%
+    no-repeat;
+  color: #301d16;
+  font:
+    400 1rem/1 "Instrument Serif",
+    serif;
+  touch-action: none;
+  transition: opacity 0.35s ease;
+  /* Fail open even if the client bundle never hydrates. */
+  animation: mk-fail-open 0s 14s forwards;
+}
+@keyframes mk-fail-open {
+  to {
+    visibility: hidden;
+  }
+}
+.mk-loader.is-complete {
+  opacity: 0;
+  pointer-events: none;
+}
+.mk-loader-logo {
+  position: absolute;
+  top: 3.4%;
+  left: max(2.5%, 22px);
+  font-size: clamp(32px, 2.7vw, 56px);
+  letter-spacing: -0.11em;
+}
+.mk-sun-path {
+  position: absolute;
+  width: min(72vw, 130svh);
+  height: 60%;
+  bottom: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.mk-sun-path svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.mk-loader-sun {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: clamp(19px, 1.95vw, 41px);
+  aspect-ratio: 1;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  background: #fffbf0;
+  box-shadow:
+    0 0 20px 8px #fff3c3,
+    0 0 68px 23px #ffdd8da1;
+}
+.mk-load-status {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-size: min(10.5vw, 19svh);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.mk-load-status small {
+  display: block;
+  margin-top: 2svh;
+  font:
+    500 clamp(10px, 1vw, 18px)/1.4 "DM Sans",
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+}
+@media (max-aspect-ratio: 6/5) {
+  .mk-loader {
+    background-size: auto 100%;
+    background-position: 92% bottom;
+  }
+  .mk-sun-path {
+    width: 90vw;
+    height: min(54svh, 98vw);
+  }
+  .mk-load-status {
+    font-size: 19vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-loader {
+    transition: none;
+  }
+}
+@media (scripting: none) {
+  .mk-loader {
+    display: none;
+  }
+}

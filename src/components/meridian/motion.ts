@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { prepareScenes, warmImages } from "./scene-assets";
 
 const unit = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (x: number) => unit(x) ** 2 * (3 - 2 * unit(x));
@@ -45,6 +46,7 @@ function follow(request: () => void) {
 // 1.15 strides and the last at count + .15, leaving room for both gates.
 function galleryCamera(gallery: HTMLElement, practice: HTMLElement) {
   const pairs = Array.from(gallery.querySelectorAll<HTMLElement>(".mk-pair"));
+  const loaded = new Set<HTMLElement>();
   const title = gallery.querySelector<HTMLElement>(".mk-gate-title")!;
   const ring = gallery.querySelector<HTMLElement>(".mk-portal")!;
   const courtyard = gallery.querySelector<HTMLElement>(".mk-courtyard")!;
@@ -105,6 +107,11 @@ function galleryCamera(gallery: HTMLElement, practice: HTMLElement) {
       const visible = staticMode || distance < 0.64;
       if (pair.hidden === visible) pair.hidden = !visible;
       if (!visible) return;
+      if (!staticMode && !loaded.has(pair)) {
+        loaded.add(pair);
+        warmImages(pair);
+        if (pairs[i + 1]) warmImages(pairs[i + 1]);
+      }
       const slide = staticMode ? 0 : ramp(distance, 0.21, 0.59);
       const alpha = staticMode ? 1 : 1 - ramp(distance, 0.32, 0.55);
       const inactive = alpha < 0.65;
@@ -131,7 +138,14 @@ function careerCamera(
   const traces = Array.from(
     section.querySelectorAll<SVGPathElement>(".mk-drawing"),
   );
-  const lengths = traces.map((path) => path.getTotalLength());
+  // Sample once in the fixed 100 x 100 SVG viewBox. Calling getPointAtLength
+  // after style writes on every scroll frame can force a synchronous layout.
+  const paths = traces.map((path) => {
+    const length = path.getTotalLength();
+    return Array.from({ length: 101 }, (_, i) =>
+      path.getPointAtLength((length * i) / 100),
+    );
+  });
   const beacon = section.querySelector<HTMLElement>(".mk-beacon")!;
   return (
     distance: number,
@@ -180,9 +194,12 @@ function careerCamera(
     traces.forEach((path, i) => {
       const fraction = ramp(position - i, 0.13, 0.87);
       if (i === segment) {
-        const point = path.getPointAtLength(lengths[i] * fraction);
-        set(beacon, "--x", point.x, "%");
-        set(beacon, "--y", point.y, "%");
+        const step = Math.min(99, Math.floor(fraction * 100));
+        const mix = fraction * 100 - step;
+        const a = paths[i][step],
+          b = paths[i][step + 1];
+        set(beacon, "--x", a.x + (b.x - a.x) * mix, "%");
+        set(beacon, "--y", a.y + (b.y - a.y) * mix, "%");
       }
       set(path, "stroke-dashoffset", 1 - fraction);
     });
@@ -237,7 +254,8 @@ function has_scrollable_ancestor(
       node.scrollHeight > node.clientHeight + 1
     ) {
       const can_scroll_down =
-        delta_y > 0 && node.scrollTop + node.clientHeight < node.scrollHeight - 1;
+        delta_y > 0 &&
+        node.scrollTop + node.clientHeight < node.scrollHeight - 1;
       const can_scroll_up = delta_y < 0 && node.scrollTop > 1;
       if (can_scroll_down || can_scroll_up) return true;
     }
@@ -353,7 +371,7 @@ function install_scroll_guard(
   };
 
   const on_wheel = (e: WheelEvent) => {
-    if (preference.matches) return;
+    if (preference.matches || root.inert) return;
     // Allow browser pinch-to-zoom, horizontal-only gestures, open modals, and nested scroll areas
     if (e.ctrlKey || e.metaKey) return;
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.25) return;
@@ -391,14 +409,16 @@ function install_scroll_guard(
   };
 
   const on_key_down = (e: KeyboardEvent) => {
-    if (preference.matches) return;
+    if (preference.matches || root.inert) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (document.querySelector("dialog[open]")) return;
 
     const active = document.activeElement;
     if (
       active &&
-      active.matches("input, textarea, select, button, a, [contenteditable='true']")
+      active.matches(
+        "input, textarea, select, button, a, [contenteditable='true']",
+      )
     ) {
       return;
     }
@@ -448,7 +468,10 @@ function install_scroll_guard(
         ? 0
         : Math.min(
             get_max_scroll(),
-            Math.max(0, destination.getBoundingClientRect().top + window.scrollY),
+            Math.max(
+              0,
+              destination.getBoundingClientRect().top + window.scrollY,
+            ),
           );
     target = dest_y;
     anchor_mode = true;
@@ -481,6 +504,7 @@ export function useChoreography() {
     const scenes = Array.from(
       root.querySelectorAll<HTMLElement>("[data-scene]"),
     );
+    const stopPreparing = prepareScenes(root, scenes);
     const progressBar = root.querySelector<HTMLElement>(".mk-progress")!;
     const gallery = root.querySelector<HTMLElement>(".mk-projects");
     const career = root.querySelector<HTMLElement>(".mk-career");
@@ -506,22 +530,75 @@ export function useChoreography() {
     const settled = new Map<HTMLElement, boolean>();
     let wasReduced: boolean | undefined;
 
+    const rising = stage.querySelectorAll<HTMLElement | SVGElement>(
+      ".mk-distant, .mk-fort, .mk-instrument, .mk-dial, .mk-axis, .mk-sun, .mk-portrait, .mk-copy",
+    );
+    const veiled = stage.querySelectorAll<HTMLElement>(
+      ".mk-light, .mk-portrait, .mk-shadow, .mk-sill",
+    );
+    const leaving = stage.querySelectorAll<HTMLElement>(".mk-copy, .mk-base");
+
+    // Sticky children move, but their outer sections stay in document space.
+    // Read geometry only when layout changes, before any scroll-frame writes.
+    function measure() {
+      const y = scrollY;
+      const screen = viewport?.getBoundingClientRect();
+      const introHeight = stage.clientHeight;
+      const careerHeight = hillside?.clientHeight || innerHeight;
+      const ribbon = bridge?.getBoundingClientRect();
+      return {
+        screen,
+        sunrise: arrival.offsetTop,
+        twilight: firstStop?.offsetTop ?? 0,
+        overflow: Math.max(0, toolbox.offsetHeight - innerHeight),
+        skillsTop: skillsAnchor.getBoundingClientRect().top + y,
+        maxScroll: Math.max(
+          1,
+          document.documentElement.scrollHeight - innerHeight,
+        ),
+        ribbon: ribbon && { top: ribbon.top + y, height: ribbon.height },
+        boxes: scenes.map((scene) => {
+          const box = scene.getBoundingClientRect();
+          const pinnedHeight =
+            scene === gallery
+              ? screen?.height || innerHeight
+              : scene === career
+                ? careerHeight
+                : introHeight;
+          return {
+            top: box.top + y,
+            height: box.height,
+            length: Math.max(1, box.height - pinnedHeight),
+          };
+        }),
+      };
+    }
+    let layout: ReturnType<typeof measure> | undefined;
+    function invalidate() {
+      layout = undefined;
+      request();
+    }
     function draw(now: number) {
       frame = 0;
       const h = innerHeight;
       const resizing = width !== innerWidth || Math.abs(h - height) > 140;
-      width = innerWidth;
-      height = h;
       const reduced = preference.matches;
       const modeChange = wasReduced !== reduced;
+      if (!layout || width !== innerWidth || height !== h || modeChange)
+        layout = measure();
+      width = innerWidth;
+      height = h;
       wasReduced = reduced;
-      const screen = viewport?.getBoundingClientRect();
-      const pinnedHeight = (s: HTMLElement) =>
-        s === gallery
-          ? screen?.height || h
-          : s === career
-            ? hillside?.clientHeight || h
-            : stage.clientHeight;
+      const {
+        screen,
+        boxes,
+        ribbon,
+        overflow,
+        skillsTop,
+        sunrise,
+        twilight,
+        maxScroll,
+      } = layout;
       if (
         resizing &&
         anchor &&
@@ -530,31 +607,19 @@ export function useChoreography() {
         !document.activeElement?.matches("textarea,input")
       ) {
         const { scene, fraction, pinned } = anchor;
-        const box = scene.getBoundingClientRect();
+        const box = boxes[scenes.indexOf(scene)];
         const shift = pinned
-          ? fraction * (box.height - pinnedHeight(scene))
+          ? fraction * box.length
           : fraction * box.height - h / 2;
-        window.scrollBy({ top: box.top + shift, behavior: "instant" });
+        window.scrollTo({ top: box.top + shift, behavior: "instant" });
       }
-      const sunrise = arrival.offsetTop;
-      const twilight = firstStop?.offsetTop ?? 0;
-      const overflow = Math.max(0, toolbox.offsetHeight - h);
-      const lift = reduced || !overflow
-        ? 0
-        : Math.min(overflow, Math.max(0, -skillsAnchor.getBoundingClientRect().top));
-      const ribbon = bridge?.getBoundingClientRect();
-      const boxes = scenes.map((s) => s.getBoundingClientRect());
-      const lengths = scenes.map((s, i) =>
-        Math.max(1, boxes[i].height - pinnedHeight(s)),
-      );
-      set(
-        progressBar,
-        "--read",
-        unit(scrollY / Math.max(1, document.documentElement.scrollHeight - h)),
-      );
+      const y = scrollY;
+      set(progressBar, "--read", unit(y / maxScroll));
       anchor = undefined;
       scenes.forEach((scene, i) => {
-        const { top, height: extent, bottom } = boxes[i];
+        const { height: extent, length } = boxes[i];
+        const top = boxes[i].top - y;
+        const bottom = top + extent;
         const kind = scene.dataset.scene;
         const onScreen = bottom > 0 && top < h;
         if (
@@ -567,7 +632,7 @@ export function useChoreography() {
           scene.classList.toggle("is-playing", onScreen && !reduced);
         if (kind === "about" && bridge && ribbon) {
           const amount = unit(
-            (h * 0.86 - ribbon.top) / (ribbon.height + h * 0.56),
+            (h * 0.86 + y - ribbon.top) / (ribbon.height + h * 0.56),
           );
           set(bridge, "--draw", reduced ? 1 : amount);
           set(
@@ -588,25 +653,24 @@ export function useChoreography() {
         } else {
           settled.delete(scene);
         }
-        const local = unit(-top / lengths[i]);
+        const local = unit(-top / length);
         const pinned =
           !reduced &&
           (kind === "intro" || kind === "gallery" || kind === "career");
-        if (pinned && top <= 1 && top >= -lengths[i] - 1) {
+        if (pinned && top <= 1 && top >= -length - 1) {
           anchor = { scene, fraction: local, pinned: true };
         } else if (!anchor?.pinned && top <= h / 2 && bottom >= h / 2) {
           anchor = { scene, fraction: (h / 2 - top) / extent, pinned: false };
         }
         if (kind === "gallery") {
-          const camera =
-            followGallery(local * lengths[i], now, reset) / lengths[i];
+          const camera = followGallery(local * length, now, reset) / length;
           if (screen && fly) fly(camera, screen.width, screen.height, reduced);
           return;
         }
         if (kind === "career") {
           route?.(
-            followCareer(local * lengths[i], now, reset),
-            lengths[i],
+            followCareer(local * length, now, reset),
+            length,
             twilight,
             sunrise,
             reduced,
@@ -616,11 +680,22 @@ export function useChoreography() {
         if (kind === "footer") return;
         if (kind === "craft") {
           // Allow oversized toolkits to finish scrolling before sunset.
+          const lift = reduced
+            ? 0
+            : Math.min(overflow, Math.max(0, y - skillsTop));
           set(toolbox, "--lift", -lift, "px");
           return;
         }
-        const travel = reduced ? 0.5 : unit((h - top) / (h + extent));
-        set(scene, "--travel", travel);
+        if (kind === "intro") {
+          const rise = reduced ? 0 : local;
+          const veil = unit((rise - 0.08) / 0.92);
+          const leave = ramp(rise, 0.07, 0.63);
+          rising.forEach((el) => set(el, "--mk-rise", rise));
+          veiled.forEach((el) => set(el, "--mk-veil", veil));
+          leaving.forEach((el) => set(el, "--mk-leave", leave));
+          return;
+        }
+        set(scene, "--travel", reduced ? 0.5 : unit((h - top) / (h + extent)));
         set(
           scene,
           "--enter",
@@ -628,29 +703,27 @@ export function useChoreography() {
             ? 1
             : smooth((h - top) / Math.min(h * 0.84, extent + h * 0.15)),
         );
-        if (kind === "intro") {
-          set(scene, "--rise", reduced ? 0 : local);
-          set(scene, "--veil", reduced ? 0 : unit((local - 0.08) / 0.92));
-          set(scene, "--leave", reduced ? 0 : ramp(local, 0.07, 0.63));
-        }
       });
     }
     function request() {
       if (!frame) frame = requestAnimationFrame(draw);
     }
-    const observer = new ResizeObserver(request);
+    const observer = new ResizeObserver(invalidate);
     observer.observe(root);
+    observer.observe(toolbox);
+    if (bridge) observer.observe(bridge);
     scenes.forEach((scene) => observer.observe(scene));
     addEventListener("scroll", request, { passive: true });
-    addEventListener("resize", request);
+    addEventListener("resize", invalidate);
     preference.addEventListener("change", request);
     request();
     return () => {
+      stopPreparing();
       teardown_scroll_guard();
       cancelAnimationFrame(frame);
       observer.disconnect();
       removeEventListener("scroll", request);
-      removeEventListener("resize", request);
+      removeEventListener("resize", invalidate);
       preference.removeEventListener("change", request);
     };
   }, []);

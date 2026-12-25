@@ -41,6 +41,15 @@ function pairProjects(projects: PortfolioProject[]) {
   return groups;
 }
 
+// Only replace the local originals. CMS overrides retain their own URLs.
+const covers = new Map([
+  ["/meridian/jawai.webp", "/meridian/jawai-cover.webp"],
+  ["/meridian/storefront.webp", "/meridian/storefront-cover.webp"],
+  ["/projects/portfolio.png", "/meridian/portfolio.webp"],
+  ["/projects/ultima.png", "/meridian/ultima.webp"],
+  ["/projects/strike.png", "/meridian/strike.webp"],
+]);
+
 function Project({ project: p }: { project: PortfolioProject }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const brand = p.image_url === "/meridian/registration.svg";
@@ -56,7 +65,11 @@ function Project({ project: p }: { project: PortfolioProject }) {
         <span className={"mk-cover" + (brand ? " mk-registration" : "")}>
           {p.image_url && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.image_url} loading="lazy" alt="" />
+            <img
+              data-src={covers.get(p.image_url) ?? p.image_url}
+              decoding="async"
+              alt=""
+            />
           )}
           {(brand || !p.image_url) && <strong>{p.title}</strong>}
         </span>
