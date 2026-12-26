@@ -3,6 +3,7 @@ import { landingData } from "@/components/meridian/content";
 import { Meridian } from "@/components/meridian/meridian";
 import "./meridian.css";
 import "./sunrise-loader.css";
+import "./hero-editor.css";
 
 export const revalidate = 60;
 

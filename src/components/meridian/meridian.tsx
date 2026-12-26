@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ArrowDown, ArrowDownRight, ArrowUpRight, Menu, X } from "lucide-react";
 import type { PortfolioData, PortfolioProfile } from "@/lib/portfolio-data";
 import * as analytics from "@/lib/analytics";
@@ -9,6 +9,8 @@ import { Birds, SkylineMask } from "./scenery";
 import { Work } from "./work";
 import { Practice } from "./practice";
 import { SunriseLoader } from "./sunrise-loader";
+import { HeroEditor, type EditorProps } from "./hero-editor";
+import { original, sceneUrl } from "./hero-settings";
 import { Portrait } from "./portrait";
 import { Contact } from "./contact";
 import { useChoreography } from "./motion";
@@ -20,7 +22,10 @@ const links = [
   ["Experience", "experience"],
 ];
 
-function Header({ profile }: { profile: PortfolioProfile }) {
+function Header({
+  profile,
+  ...editor
+}: { profile: PortfolioProfile } & EditorProps) {
   const [open, setOpen] = useState(false);
   const whatsapp_href = build_whatsapp_url(profile.whatsapp_number);
   return (
@@ -30,9 +35,14 @@ function Header({ profile }: { profile: PortfolioProfile }) {
         if (e.key === "Escape") setOpen(false);
       }}
     >
-      <a href="#home" aria-label="Mohit Kumawat home" className="mk-logo">
-        M<i>K</i>
-      </a>
+      <div className="mk-identity">
+        <a href="#home" aria-label="Mohit Kumawat home" className="mk-logo">
+          M<i>K</i>
+        </a>
+        {process.env.NEXT_PUBLIC_SHOW_HERO_EDITOR === "true" && (
+          <HeroEditor {...editor} closeNav={() => setOpen(false)} />
+        )}
+      </div>
       <nav id="mk-nav-links" aria-label="Portfolio" data-open={open}>
         {links.map(([label, id]) => (
           <a key={id} href={"#" + id} onClick={() => setOpen(false)}>
@@ -67,78 +77,61 @@ function Header({ profile }: { profile: PortfolioProfile }) {
   );
 }
 
-// Draw the 120 radial marks as one path so they rotate as a single shape.
-const dialTicks = Array.from({ length: 120 }, (_, i) => {
-  const angle = (i * Math.PI) / 60;
-  const point = (r: number) =>
-    (300 + r * Math.sin(angle)).toFixed(2) +
-    " " +
-    (300 - r * Math.cos(angle)).toFixed(2);
-  const outer = i % 10 === 0 ? 286 : 277;
-  const inner = i % 10 === 0 ? 260 : i % 5 === 0 ? 266 : 273;
-  return "M" + point(outer) + "L" + point(inner);
-}).join("");
-
-function Dial() {
-  return (
-    <svg
-      viewBox="0 0 600 600"
-      aria-hidden="true"
-      className="mk-dial"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth=".75"
-    >
-      <circle cx="300" cy="300" r="277" />
-      <circle cx="300" cy="300" r="257" opacity=".5" />
-      <path d={dialTicks} />
-      <path d="M300 0V600M0 300H600" strokeDasharray="2 5" opacity=".6" />
-      <circle cx="300" cy="23" r="4" fill="currentColor" />
-      <path
-        d="M58 146q3 13 14 14-11 2-14 15-2-13-14-15 12-1 14-14Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}
-
-function Introduction({ profile }: { profile: PortfolioProfile }) {
+function Introduction({
+  profile,
+  settings,
+  change,
+}: { profile: PortfolioProfile } & EditorProps) {
+  const { scene, light } = settings;
+  const hidden = Object.entries(settings)
+    .filter(([, value]) => value === false)
+    .map(([name]) => name)
+    .join(" ");
+  const style = {
+    "--hero-image": scene === "plain" ? "none" : "url(" + sceneUrl(scene) + ")",
+    "--portrait-size": settings.size / 100,
+    "--glow": settings.glow / 100,
+    "--fog": settings.fog / 100,
+    "--tint": settings.warmth < 0 ? "#4288d0" : "#ff922d",
+    "--tint-alpha": Math.abs(settings.warmth) / 320,
+    "--shade-alpha": settings.shade / 160,
+  } as CSSProperties;
   const [first, ...last] = profile.name.split(" ");
   const seeded = profile.about_heading.startsWith(
     "I craft digital experiences",
   );
   return (
     <>
-      <section id="home" data-scene="intro" className="mk-intro">
-        <Header profile={profile} />
+      <section
+        id="home"
+        data-scene="intro"
+        className="mk-intro"
+        data-backdrop={scene}
+        data-lamp={light}
+        data-hidden={hidden}
+        style={style}
+      >
+        <Header profile={profile} settings={settings} change={change} />
         <div className="mk-stage">
           <div aria-hidden="true" className="mk-dawn">
             <div className="mk-distant" />
             <div className="mk-fort" />
           </div>
+          {settings.stars && (
+            <div className="mk-starlight" aria-hidden="true" />
+          )}
           <div className="mk-vapour" aria-hidden="true" />
           <Birds />
+          {settings.fog > 0 && <div aria-hidden="true" className="mk-fog" />}
+          {settings.warmth !== 0 && (
+            <div aria-hidden="true" className="mk-tint" />
+          )}
+          {settings.shade > 0 && (
+            <div aria-hidden="true" className="mk-vignette" />
+          )}
           <div className="mk-light" />
-          <div className="mk-instrument">
-            <Dial />
+          <div className="mk-sun-position" aria-hidden="true">
             <div className="mk-sun" />
-            <svg
-              aria-hidden="true"
-              className="mk-axis"
-              viewBox="0 0 800 320"
-              fill="none"
-            >
-              <ellipse
-                cx="400"
-                cy="160"
-                rx="392"
-                ry="110"
-                stroke="currentColor"
-                strokeWidth=".8"
-              />
-              <circle cx="117" cy="84" r="4" fill="currentColor" />
-              <circle cx="769" cy="197" r="6" fill="currentColor" />
-            </svg>
           </div>
           <Portrait />
           <div className="mk-copy">
@@ -231,14 +224,19 @@ function Introduction({ profile }: { profile: PortfolioProfile }) {
 }
 
 export function Meridian({ data }: { data: PortfolioData }) {
+  const [settings, change] = useState(original);
   useChoreography();
   return (
     <>
-      <SunriseLoader />
+      <SunriseLoader restore={change} />
       <main className="meridian">
         <SkylineMask />
         <div className="mk-progress" aria-hidden="true" />
-        <Introduction profile={data.profile} />
+        <Introduction
+          profile={data.profile}
+          settings={settings}
+          change={change}
+        />
         {data.projects.length > 0 && <Work projects={data.projects} />}
         <Practice {...data} />
         <Contact {...data} />

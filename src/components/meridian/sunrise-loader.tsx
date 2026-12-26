@@ -3,8 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import { portrait } from "./portrait";
+import {
+  decodeScene,
+  readSettings,
+  sceneUrl,
+  type Settings,
+} from "./hero-settings";
 
-const sky = "/meridian/dawn.webp";
+const sky = sceneUrl("dawn");
 const clouds = "/meridian/vapour.webp";
 
 function decode(src: string) {
@@ -15,7 +21,7 @@ function decode(src: string) {
 
 // Weights represent readiness milestones, not bytes transferred. Wait for the
 // actual portrait as well as the two textures painted by the hero CSS.
-function heroAssets() {
+function heroAssets(background: Promise<void>) {
   const photo = document.querySelector<HTMLImageElement>(".mk-portrait img")!;
   return [
     {
@@ -25,7 +31,7 @@ function heroAssets() {
         return photo.decode();
       }),
     },
-    { weight: 35, ready: decode(sky) },
+    { weight: 35, ready: background },
     { weight: 10, ready: decode(clouds) },
     {
       weight: 20,
@@ -38,7 +44,11 @@ function heroAssets() {
   ];
 }
 
-export function SunriseLoader() {
+export function SunriseLoader({
+  restore,
+}: {
+  restore: (value: Settings) => void;
+}) {
   preload("/meridian/sunrise-loader.webp", {
     as: "image",
     fetchPriority: "high",
@@ -97,7 +107,15 @@ export function SunriseLoader() {
     }
     // A stalled connection or broken asset must never trap the visitor.
     const deadline = window.setTimeout(() => advance(100), 10000);
-    for (const { weight, ready } of heroAssets()) {
+    // Restore only after decoding. An expired request must not undo a later edit.
+    const settings = readSettings();
+    const background = decodeScene(settings.scene).then(
+      () => {
+        if (!cancelled && target < 100) restore(settings);
+      },
+      () => decode(sky),
+    );
+    for (const { weight, ready } of heroAssets(background)) {
       ready.then(
         () => advance(weight),
         () => advance(weight),
@@ -110,7 +128,7 @@ export function SunriseLoader() {
       cancelAnimationFrame(frame);
       unlock();
     };
-  }, []);
+  }, [restore]);
 
   if (done) return null;
   return (

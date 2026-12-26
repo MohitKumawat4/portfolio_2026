@@ -531,7 +531,7 @@ export function useChoreography() {
     let wasReduced: boolean | undefined;
 
     const rising = stage.querySelectorAll<HTMLElement | SVGElement>(
-      ".mk-distant, .mk-fort, .mk-instrument, .mk-dial, .mk-axis, .mk-sun, .mk-portrait, .mk-copy",
+      ".mk-distant, .mk-fort, .mk-sun-position, .mk-sun, .mk-portrait, .mk-copy",
     );
     const veiled = stage.querySelectorAll<HTMLElement>(
       ".mk-light, .mk-portrait, .mk-shadow, .mk-sill",

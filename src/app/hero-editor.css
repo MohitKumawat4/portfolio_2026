@@ -1,0 +1,465 @@
+.mk-identity {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.65vw, 28px);
+}
+.he-trigger,
+.he-heading button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+.he-trigger:hover,
+.he-trigger[aria-expanded="true"],
+.he-heading button:hover {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.he-panel {
+  position: fixed;
+  inset: clamp(78px, 11svh, 120px) auto auto max(16px, var(--pad));
+  margin: 0;
+  width: min(360px, 100vw - 24px);
+  max-height: calc(100dvh - clamp(78px, 11svh, 120px) - 16px);
+  padding: 0;
+  border: 1px solid #fff8;
+  border-radius: 22px;
+  background: #fffbf3;
+  color: #142335;
+  font:
+    500 13px/1.35 "DM Sans",
+    sans-serif;
+  box-shadow:
+    0 16px 55px #17213236,
+    0 2px 8px #50260012;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  --he-line: #17253623;
+}
+.he-panel:popover-open {
+  display: flex;
+  flex-direction: column;
+  animation: he-open 0.2s ease-out;
+}
+@keyframes he-open {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+.he-panel[data-moved="true"] {
+  left: auto;
+  right: max(16px, var(--pad));
+}
+.he-heading,
+.he-pages,
+.he-footer,
+.he-pages button,
+.he-footer button,
+.he-lights button {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.he-heading {
+  padding: 13px 12px 8px 19px;
+}
+.meridian .he-heading h2 {
+  font-size: 30px;
+  margin-right: auto;
+  letter-spacing: -0.035em;
+}
+.he-pages {
+  padding: 0 15px;
+  border-bottom: 1px solid var(--he-line);
+}
+.he-pages button {
+  gap: 7px;
+  justify-content: center;
+  flex: 1;
+  color: #645c56;
+  padding: 11px 0;
+  border-bottom: 2px solid transparent;
+}
+.he-pages button[aria-pressed="true"] {
+  color: #90421c;
+  border-color: #b45e31;
+}
+.he-panel button:focus-visible {
+  outline-offset: 2px;
+  outline-color: #b45e31;
+}
+.he-controls {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 18px;
+}
+.he-scenes,
+.he-layers,
+.he-lights {
+  display: grid;
+  gap: 12px;
+}
+.he-scenes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: 12px;
+  letter-spacing: -0.02em;
+}
+.he-scenes button {
+  border-radius: 8px;
+}
+.he-scenes span {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px;
+  aspect-ratio: 1.85;
+  margin-bottom: 6px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px #382c2019;
+  background: linear-gradient(120deg, #ffefda, #ffe2c4 55%, #efc9ad)
+    center/cover;
+}
+.he-scenes button:hover span {
+  outline: 1px solid #9f8471;
+  outline-offset: 2px;
+}
+.he-scenes button[aria-pressed="true"] span {
+  outline: 2px solid #a85225;
+  outline-offset: 2px;
+}
+.he-scenes button[aria-pressed="true"] {
+  color: #94411a;
+  font-weight: 700;
+}
+.he-scenes svg {
+  background: var(--ink);
+  color: white;
+  border-radius: 100%;
+  padding: 3px;
+  stroke-width: 3;
+}
+.he-scenes [aria-busy="true"] svg {
+  animation: he-loading 0.85s linear infinite;
+}
+@keyframes he-loading {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.he-layers {
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+.he-layers button,
+.he-range {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-height: 41px;
+  border-bottom: 1px solid var(--he-line);
+}
+.he-layers span {
+  padding: 3px;
+  width: 32px;
+  flex: none;
+  border-radius: 20px;
+  background: #857f78;
+}
+.he-layers span:before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.18s;
+}
+.he-layers [aria-checked="true"] span {
+  background: #17283a;
+}
+.he-layers [aria-checked="true"] span:before {
+  transform: translateX(12px);
+}
+.he-lights {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.he-lights button {
+  border-radius: 12px;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid var(--he-line);
+  padding: 10px 0;
+}
+.he-lights button[aria-pressed="true"] {
+  color: #fff8e9;
+  background: var(--ink);
+}
+.he-range {
+  flex-wrap: wrap;
+  border: 0;
+  margin-top: 12px;
+  gap: 1px;
+}
+.he-range input {
+  width: 100%;
+  height: 24px;
+  accent-color: #a65024;
+  cursor: pointer;
+}
+.he-range span {
+  color: #88401d;
+  font-variant-numeric: tabular-nums;
+}
+.he-message:not(:empty) {
+  padding: 0 18px 10px;
+  color: #8b3919;
+  font-size: 12px;
+}
+.he-footer {
+  border-top: 1px solid var(--he-line);
+  justify-content: space-between;
+  padding: 11px 18px;
+  gap: 10px;
+}
+.he-footer button {
+  height: 37px;
+  gap: 6px;
+}
+.he-footer button:last-child {
+  background: var(--ink);
+  color: white;
+  padding: 0 24px;
+  border-radius: 30px;
+}
+.he-footer button:hover {
+  opacity: 0.78;
+}
+
+@media (max-width: 760px) {
+  .mk-identity {
+    gap: 10px;
+  }
+  .he-panel {
+    inset: 8px 0 auto;
+    margin: auto;
+    max-height: max(286px, 43svh);
+  }
+  .he-panel[data-moved="true"] {
+    inset: auto 0 12px;
+  }
+  .he-heading button:first-of-type {
+    transform: rotate(90deg);
+  }
+  .he-heading {
+    padding-block: 6px 0;
+  }
+  .meridian .he-heading h2 {
+    font-size: 27px;
+  }
+  .he-footer {
+    padding-block: 7px;
+  }
+  .he-scenes {
+    gap: 10px 9px;
+    font-size: 11px;
+  }
+  .he-scenes span {
+    aspect-ratio: 2.55;
+    margin-bottom: 4px;
+    background-position: center 74%;
+  }
+  .he-layers button {
+    min-height: 35px;
+  }
+  .he-range {
+    display: grid;
+    grid-template-columns: 85px 1fr 45px;
+    min-height: 35px;
+    margin-top: 3px;
+    font-size: 12px;
+  }
+  .he-range span {
+    order: 1;
+    text-align: right;
+  }
+  .he-controls {
+    padding: 10px 14px;
+  }
+  .he-layers {
+    gap: 0 12px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 510px) {
+  .he-panel,
+  .he-panel[data-moved="true"] {
+    top: 8px;
+    bottom: auto;
+    max-height: calc(100dvh - 16px);
+    width: min(320px, 100vw - 24px);
+    margin: 0;
+  }
+  .he-panel {
+    left: 12px;
+  }
+  .he-panel[data-moved="true"] {
+    right: 12px;
+    left: auto;
+  }
+  .he-heading button:first-of-type {
+    transform: none;
+  }
+  .he-heading,
+  .he-footer {
+    padding-block: 4px;
+  }
+}
+
+/* Only the original photograph has a traced foreground for the fort. */
+.mk-intro:not([data-backdrop="dawn"]) .mk-dawn {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  mask-image: none;
+  background: linear-gradient(120deg, #ffefda, #ffe2c4 55%, #efc9ad);
+}
+.mk-intro:not([data-backdrop="dawn"]) .mk-distant {
+  mask-image: none;
+  background-position: center 62%;
+  transform-origin: center bottom;
+  transform: scale(calc(1 + 0.09 * var(--mk-rise)));
+}
+.mk-intro:not([data-backdrop="dawn"]) .mk-fort,
+.mk-intro[data-hidden~="portrait"] .mk-portrait,
+.mk-intro[data-hidden~="birds"] .mk-birds,
+.mk-intro[data-hidden~="clouds"] .mk-vapour,
+.mk-intro[data-lamp="Off"] .mk-sun {
+  display: none;
+}
+.mk-intro[data-hidden~="motion"] :is(.mk-birds, .mk-birds path, .mk-sun),
+.mk-intro[data-hidden~="motion"] .mk-vapour:before,
+.mk-intro[data-hidden~="motion"] .mk-vapour:after {
+  animation-play-state: paused;
+}
+.mk-intro[data-hidden~="parallax"]
+  :is(
+    .mk-distant,
+    .mk-fort,
+    .mk-sun-position,
+    .mk-sun,
+    .mk-portrait,
+    .mk-copy
+  ) {
+  /* Override the per-frame inline transforms while retaining the exit fade. */
+  --mk-rise: 0 !important;
+}
+.mk-intro[data-hidden~="parallax"] .mk-portrait {
+  --mk-veil: 0 !important;
+}
+.mk-portrait img {
+  scale: var(--portrait-size);
+  transform-origin: center bottom;
+}
+.mk-sun:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: min(1, var(--glow));
+  box-shadow:
+    0 0 20px 8px #fff7c9,
+    0 0 calc(85px * var(--glow)) calc(37px * var(--glow)) #ffcd768c;
+}
+.mk-intro[data-lamp="Moon"] .mk-sun {
+  background: radial-gradient(
+    circle at 34% 30%,
+    #fffef3 18%,
+    #e1eaf0 53%,
+    #8ca5c0 100%
+  );
+}
+.mk-intro[data-lamp="Moon"] .mk-sun:before {
+  box-shadow:
+    0 0 16px 4px #e9f6ffa6,
+    0 0 calc(106px * var(--glow)) calc(37px * var(--glow)) #9ad4ff70;
+}
+.mk-intro[data-lamp="Moon"] .mk-sun:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 23% 46%, #667f922a 9%, transparent 13%),
+    radial-gradient(circle at 43% 64%, #667f921f 12%, transparent 16%),
+    radial-gradient(circle at 77% 32%, #667f9224 7%, transparent 12%);
+}
+.mk-starlight,
+.mk-fog,
+.mk-tint,
+.mk-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mk-starlight {
+  background: url(/meridian/stars.svg) repeat 0 0/580px 380px;
+  mask-image: linear-gradient(black 28%, transparent 76%);
+}
+.mk-fog {
+  background:
+    radial-gradient(ellipse 85% 19% at 36% 76%, #fffefaed, transparent),
+    radial-gradient(ellipse 62% 15% at 90% 62%, #fff8e6b3, transparent),
+    radial-gradient(ellipse 50% 12% at 84% 85%, #fffefaad, transparent);
+  opacity: var(--fog);
+}
+.mk-tint {
+  background: var(--tint);
+  opacity: var(--tint-alpha);
+}
+.mk-vignette {
+  background: radial-gradient(ellipse, transparent 38%, #071324);
+  opacity: var(--shade-alpha);
+}
+@media (max-width: 760px) {
+  .mk-nav nav {
+    color: var(--ink);
+  }
+}
+
+/* Keep the landscape visible below the copy without washing out the edges. */
+@media (min-aspect-ratio: 11/10) {
+  .mk-intro:not([data-backdrop="dawn"], [data-backdrop="plain"]) .mk-light {
+    background:
+      radial-gradient(ellipse 39% 20% at 21% 67%, #fff7e4e6, transparent 96%),
+      linear-gradient(0deg, #101926ed, transparent 17%),
+      linear-gradient(90deg, #fff5de55, transparent 62%);
+  }
+}
+@media (max-aspect-ratio: 7/10) {
+  /* Leave the work button clear when the portrait is enlarged. */
+  .mk-portrait img {
+    translate: 0 max(0px, calc((var(--portrait-size) - 1) * 25svh));
+  }
+  /* Lift the skyline into the space either side of the face on phones. */
+  .mk-intro:not([data-backdrop="dawn"]) .mk-distant {
+    background-size: auto 124%;
+    background-position: center bottom;
+  }
+  .mk-intro[data-backdrop="ramparts"] .mk-distant {
+    background-size: auto 138%;
+    background-position: 21% bottom;
+  }
+  .mk-intro:is([data-backdrop="rooftops"], [data-backdrop="sand"]) .mk-distant {
+    background-size: auto 145%;
+  }
+  .mk-intro[data-backdrop="shoreline"] .mk-distant {
+    background-size: auto 177%;
+    background-position: left bottom;
+  }
+  .mk-intro[data-backdrop="monsoon"] .mk-distant {
+    background-position: 26% bottom;
+  }
+}
